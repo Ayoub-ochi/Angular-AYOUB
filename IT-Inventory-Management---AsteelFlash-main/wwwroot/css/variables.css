@@ -1,0 +1,76 @@
+:root {
+  --navy-darkest:    #0B1221;
+  --navy-dark:       #0F1A2E;
+  --navy-brand:      #1A2D5A;
+  --navy-mid:        #2A4080;
+  --navy-light:      #4A6AAA;
+  --navy-pale:       #D0D9EE;
+  --red-brand:       #C0152A;
+  --red-dark:        #8A0F1E;
+  --red-mid:         #E84055;
+  --red-pale:        #FDEAEA;
+
+  --sidebar-bg:            #1a1f3a;
+  --sidebar-hover-bg:      #252a47;
+  --sidebar-text:          rgba(255,255,255,0.85);
+  --sidebar-muted:         #a0a8c7;
+  --sidebar-border:        rgba(255,255,255,0.08);
+  --sidebar-active-text:   #F07080;
+
+  --success:        #1A7A4A;  --success-bg: #E6F4EE;  --success-text: #155730;
+  --danger:         #C0152A;  --danger-bg:  #FDEAEA;  --danger-text:  #9A1020;
+  --warning:        #C07A10;  --warning-bg: #FEF4E4;  --warning-text: #8A5A08;
+  --info:           #1A2D5A;  --info-bg:    #D0D9EE;  --info-text:    #0B1221;
+
+  --radius-sm: 5px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px;
+  --shadow-card:    0 1px 3px rgba(11,18,33,0.08);
+  --shadow-dropdown:0 4px 16px rgba(11,18,33,0.14);
+  --shadow-modal:   0 8px 40px rgba(11,18,33,0.18);
+  --t-fast: 150ms ease;
+  --t-norm: 280ms ease;
+}
+
+/* Radzen humanistic theme (day mode) overrides */
+body.rz-humanistic,
+html:not([data-theme="humanistic-dark"]) body {
+  --af-card-bg:         #ffffff;
+  --af-card-border:     rgba(0,0,0,0.07);
+  --af-card-hover:      #F4F6FC;
+  --af-page-bg:         #F0F2F8;
+  --af-topbar-bg:       #ffffff;
+  --af-topbar-border:   rgba(0,0,0,0.08);
+  --af-text-primary:    #0B1221;
+  --af-text-secondary:  #5A6070;
+  --af-text-muted:      #9AA0B0;
+  --af-input-bg:        #F2F4F9;
+  --af-input-border:    rgba(0,0,0,0.09);
+  --af-canvas-bg:       #E8EDF8;
+  --af-particle-rgb:    74,106,170;
+  --af-particle-alpha:  0.40;
+  --af-line-rgb:        26,45,90;
+  --af-line-alpha:      0.10;
+  --af-toggle-track:    #E8B84B;
+}
+
+/* Radzen humanistic-dark theme (night mode) overrides */
+.rz-dark,
+[data-theme="humanistic-dark"] body,
+body[data-radzen-theme="humanistic-dark"] {
+  --af-card-bg:         rgba(22,32,58,0.96);
+  --af-card-border:     rgba(255,255,255,0.07);
+  --af-card-hover:      rgba(255,255,255,0.04);
+  --af-page-bg:         #0D1828;
+  --af-topbar-bg:       rgba(15,26,48,0.97);
+  --af-topbar-border:   rgba(255,255,255,0.07);
+  --af-text-primary:    #E8ECF5;
+  --af-text-secondary:  #8890A8;
+  --af-text-muted:      #505870;
+  --af-input-bg:        rgba(255,255,255,0.06);
+  --af-input-border:    rgba(255,255,255,0.12);
+  --af-canvas-bg:       #0D1828;
+  --af-particle-rgb:    74,106,170;
+  --af-particle-alpha:  0.72;
+  --af-line-rgb:        42,64,128;
+  --af-line-alpha:      0.22;
+  --af-toggle-track:    #1A2D5A;
+}

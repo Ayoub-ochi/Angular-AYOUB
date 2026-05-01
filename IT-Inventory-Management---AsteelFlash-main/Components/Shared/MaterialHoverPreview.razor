@@ -1,0 +1,62 @@
+@using ITStockM.Models.ITStockManagment
+
+@if (Material != null && IsVisible)
+{
+    <div class="af-mat-preview" style="top:@(PositionY)px;left:@(PositionX)px">
+        <div class="af-mp-header">
+            <span class="af-mp-name">@Material.MaterielName</span>
+            <span class="af-badge af-badge-navy" style="font-size:9px">@Material.Type</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Material.SerialNumber))
+        {
+            <div class="af-mp-serial">SN: @Material.SerialNumber</div>
+        }
+        <div class="af-mp-qtys">
+            <div class="af-mp-qty-row">
+                <span class="af-mp-qty-lbl">IT Stock</span>
+                <div class="af-mp-bar-track"><div class="af-mp-bar-fill" style="width:@(GetBarPct(Material.QuantityITStock))%;background:var(--navy-brand)"></div></div>
+                <span class="af-mp-qty-val">@Material.QuantityITStock</span>
+            </div>
+            <div class="af-mp-qty-row">
+                <span class="af-mp-qty-lbl">PDR</span>
+                <div class="af-mp-bar-track"><div class="af-mp-bar-fill" style="width:@(GetBarPct(Material.QuantityPDRStock))%;background:var(--navy-mid)"></div></div>
+                <span class="af-mp-qty-val">@Material.QuantityPDRStock</span>
+            </div>
+            <div class="af-mp-qty-row">
+                <span class="af-mp-qty-lbl">Repair</span>
+                <div class="af-mp-bar-track"><div class="af-mp-bar-fill" style="width:@(GetBarPct(Material.Repairing_Quantity))%;background:var(--warning)"></div></div>
+                <span class="af-mp-qty-val">@Material.Repairing_Quantity</span>
+            </div>
+        </div>
+        <div class="af-mp-footer">
+            <span class="af-mp-warranty @(GetWarrantyClass())">
+                Warranty: @(GetWarrantyText())
+            </span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Materiel? Material { get; set; }
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public double PositionX { get; set; }
+    [Parameter] public double PositionY { get; set; }
+
+    private int GetBarPct(int qty) => Math.Min(100, qty * 8);
+
+    private string GetWarrantyClass()
+    {
+        if (Material == null) return "";
+        var days = (Material.Warranty - DateTime.Today).Days;
+        return days < 30 ? "text-danger" : days < 180 ? "text-warning" : "text-success";
+    }
+
+    private string GetWarrantyText()
+    {
+        if (Material == null) return "";
+        var days = (Material.Warranty - DateTime.Today).Days;
+        if (days < 0) return "Expired";
+        if (days < 30) return $"{days}d left";
+        return Material.Warranty.ToString("MMM yyyy");
+    }
+}

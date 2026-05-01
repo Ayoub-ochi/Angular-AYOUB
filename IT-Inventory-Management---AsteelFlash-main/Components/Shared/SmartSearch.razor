@@ -1,0 +1,592 @@
+@using ITStockM.Models.ITStockManagment
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@implements IDisposable
+@inject ITStockManagmentService ITStockManagmentService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+@inject IHttpClientFactory HttpClientFactory
+@inject ProtectedLocalStorage LocalStorage
+
+<div class="af-search-wrapper" id="afSearchWrapper">
+
+  <div class="af-search-bar @(isListening ? "af-search-listening" : "")">
+
+    <span class="rzi af-search-icon">search</span>
+
+    <input id="afSearchInput"
+           type="text"
+           class="af-search-input"
+           placeholder="@GetPlaceholder()"
+           value="@searchQuery"
+           @oninput="OnTextInput"
+           @onkeydown="OnKeyDown"
+           @onfocus="OnFocus"
+           @onblur="OnBlur"
+           autocomplete="off"
+           spellcheck="false" />
+
+    @if (isLoadingText)
+    {
+      <span class="rzi af-spin" style="font-size:15px;color:var(--navy-light)">sync</span>
+    }
+
+    <button type="button"
+            class="af-search-icon-btn @(isListening ? "af-icon-btn-active" : "")"
+            title="@(voiceSupported ? "Recherche vocale" : "Recherche vocale non prise en charge par ce navigateur")"
+            @onclick="ToggleVoice"
+            disabled="@(!voiceSupported)">
+      <span class="rzi" style="font-size:16px">
+        @(isListening ? "mic" : "mic_none")
+      </span>
+      @if (isListening)
+      {
+        <span class="af-mic-ring"></span>
+      }
+    </button>
+
+    <button type="button"
+            class="af-search-icon-btn"
+            title="Recherche par image"
+            @onclick="OpenImageModal">
+      <span class="rzi" style="font-size:16px">photo_camera</span>
+    </button>
+
+  </div>
+
+  @if (!string.IsNullOrEmpty(voiceStatusText))
+  {
+    <div class="af-voice-hint">@voiceStatusText</div>
+  }
+
+  @if (showDropdown)
+  {
+    <div class="af-search-dropdown">
+      @if (results.Any())
+      {
+        @foreach (var group in results.GroupBy(r => r.Category))
+        {
+          <div class="af-search-group-label">@group.Key</div>
+          @foreach (var item in group)
+          {
+            var captured = item;
+            <div class="af-search-result @(selectedIndex == captured.FlatIndex ? "af-search-result-active" : "")"
+                 @onmousedown="@(() => NavigateTo(captured.Url))"
+                 @onmouseover="@(() => selectedIndex = captured.FlatIndex)">
+              <span class="rzi" style="font-size:15px;color:var(--navy-light)">@captured.Icon</span>
+              <div class="af-search-result-body">
+                <div class="af-search-result-title">@captured.Title</div>
+                <div class="af-search-result-subtitle">@captured.Subtitle</div>
+              </div>
+              @if (captured.Badge != null)
+              {
+                <span class="af-badge af-badge-danger" style="font-size:9px">@captured.Badge</span>
+              }
+            </div>
+          }
+        }
+      }
+      else if (!string.IsNullOrWhiteSpace(searchQuery) && !isLoadingText)
+      {
+        <div class="af-search-empty">Aucun résultat pour « <strong>@searchQuery</strong> »</div>
+      }
+      else if (isLoadingText)
+      {
+        @for (var i = 0; i < 3; i++)
+        {
+          <div style="padding:8px 12px;display:flex;gap:8px;align-items:center">
+            <div class="af-skeleton" style="width:16px;height:16px;border-radius:3px;flex-shrink:0"></div>
+            <div style="flex:1"><div class="af-skeleton" style="height:10px;margin-bottom:4px;width:60%"></div><div class="af-skeleton" style="height:9px;width:40%"></div></div>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (showImageModal)
+  {
+    <div class="af-modal-backdrop" @onclick="CloseImageModal">
+      <div class="af-image-modal" @onclick:stopPropagation="true">
+
+        <div class="af-image-modal-header">
+          <span style="font-size:13px;font-weight:600;color:var(--af-text-primary)">Recherche par image</span>
+          <button type="button" class="af-chat-close" @onclick="CloseImageModal" style="color:var(--af-text-secondary)">
+            <span class="rzi">close</span>
+          </button>
+        </div>
+
+        <div id="afDropZone" class="af-drop-zone @(imageUploading ? "af-drop-uploading" : "")">
+          @if (imageUploading)
+          {
+            <span class="rzi af-spin" style="font-size:32px;color:var(--navy-light)">sync</span>
+            <p style="font-size:12px;color:var(--af-text-muted);margin-top:8px">Recherche en cours…</p>
+          }
+          else if (!string.IsNullOrEmpty(imageError))
+          {
+            <span class="rzi" style="font-size:28px;color:var(--danger)">error_outline</span>
+            <p style="font-size:12px;color:var(--danger);margin-top:8px">@imageError</p>
+            <button type="button" class="af-suggestion-chip" style="margin-top:8px" @onclick="ResetImageState">Réessayer</button>
+          }
+          else
+          {
+            <span class="rzi" style="font-size:32px;color:var(--navy-light)">add_photo_alternate</span>
+            <p style="font-size:12px;font-weight:500;color:var(--af-text-primary);margin-top:8px">
+              Déposez une image ici
+            </p>
+            <p style="font-size:11px;color:var(--af-text-muted);margin-top:4px">
+              ou
+            </p>
+            <label class="af-suggestion-chip" style="margin-top:8px;cursor:pointer">
+              Parcourir les fichiers
+              <InputFile id="afImageFileInput" OnChange="OnInputFileSelected" accept=".jpg,.jpeg,.png,.webp" style="display:none" />
+            </label>
+            <p style="font-size:10px;color:var(--af-text-muted);margin-top:10px">
+              JPG, PNG, WEBP — max. 5 Mo
+            </p>
+          }
+        </div>
+
+        @if (imageResults.Any())
+        {
+          <div style="padding:10px 0 0">
+            <div class="af-search-group-label" style="padding:0 0 6px">Matériels correspondants</div>
+            @foreach (var item in imageResults)
+            {
+              var captured = item;
+              <div class="af-search-result af-hover-lift" style="border-radius:var(--radius-md)"
+                   @onclick="@(() => { CloseImageModal(); NavigateTo(captured.Url); })">
+                <span class="rzi" style="font-size:15px;color:var(--navy-light)">inventory_2</span>
+                <div class="af-search-result-body">
+                  <div class="af-search-result-title">@captured.Title</div>
+                  <div class="af-search-result-subtitle">@captured.Subtitle</div>
+                </div>
+                @if (captured.Badge != null)
+                {
+                  <span class="af-badge af-badge-danger" style="font-size:9px">@captured.Badge</span>
+                }
+              </div>
+            }
+          </div>
+        }
+        else if (imageSearchMessage != null)
+        {
+          <p style="font-size:11px;color:var(--af-text-muted);text-align:center;padding:8px 0">
+            @imageSearchMessage
+          </p>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>
+
+@code {
+  private string searchQuery = "";
+  private bool showDropdown;
+  private bool isLoadingText;
+  private int selectedIndex = -1;
+  private readonly List<SearchResult> results = new();
+  private CancellationTokenSource? _cts;
+  private int _textSearchGeneration;
+  private DotNetObjectReference<SmartSearch>? _selfRef;
+
+  private bool voiceSupported;
+  private bool isListening;
+  private string voiceStatusText = "";
+
+  private bool showImageModal;
+  private bool imageUploading;
+  private string? imageError;
+  private string? imageSearchMessage;
+  private readonly List<SearchResult> imageResults = new();
+
+  private string? _cachedMaterialsListBasePath;
+
+  private static readonly JsonSerializerOptions JsonWriteOptions = new()
+  {
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+  };
+
+  /// <summary>PDR users are authorized for /materials-view-interface-pdr only, not the IT materials page.</summary>
+  private async Task<string> GetMaterialsListBasePathAsync()
+  {
+    if (_cachedMaterialsListBasePath != null)
+      return _cachedMaterialsListBasePath;
+    try
+    {
+      var session = (await LocalStorage.GetAsync<UserSession>("UserSession")).Value;
+      if (session?.Role != null &&
+          string.Equals(session.Role.Trim(), "PDR", StringComparison.OrdinalIgnoreCase))
+        _cachedMaterialsListBasePath = "/materials-view-interface-pdr";
+      else
+        _cachedMaterialsListBasePath = "/materials-view-interface";
+    }
+    catch
+    {
+      _cachedMaterialsListBasePath = "/materials-view-interface";
+    }
+    return _cachedMaterialsListBasePath;
+  }
+
+  private static string RewriteMaterialUrlFromApi(string? urlFromApi, string materialsBasePath)
+  {
+    if (string.IsNullOrEmpty(urlFromApi))
+      return materialsBasePath;
+    if (string.Equals(materialsBasePath, "/materials-view-interface-pdr", StringComparison.OrdinalIgnoreCase))
+      return urlFromApi.Replace("/materials-view-interface", "/materials-view-interface-pdr", StringComparison.OrdinalIgnoreCase);
+    return urlFromApi;
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      _selfRef = DotNetObjectReference.Create(this);
+      voiceSupported = await JS.InvokeAsync<bool>("SmartSearch.isVoiceSupported");
+      StateHasChanged();
+    }
+  }
+
+  public void Dispose()
+  {
+    _ = JS.InvokeVoidAsync("SmartSearch.stopVoice");
+    _selfRef?.Dispose();
+    _cts?.Cancel();
+    _cts?.Dispose();
+  }
+
+  private async Task OnTextInput(ChangeEventArgs e)
+  {
+    searchQuery = e.Value?.ToString() ?? "";
+    selectedIndex = -1;
+    voiceStatusText = "";
+    if (string.IsNullOrWhiteSpace(searchQuery) || searchQuery.Length < 2)
+    {
+      _cts?.Cancel();
+      results.Clear();
+      showDropdown = false;
+      isLoadingText = false;
+      await InvokeAsync(StateHasChanged);
+      return;
+    }
+
+    _cts?.Cancel();
+    _cts = new CancellationTokenSource();
+    var token = _cts.Token;
+    var gen = ++_textSearchGeneration;
+    isLoadingText = true;
+    showDropdown = true;
+    await InvokeAsync(StateHasChanged);
+
+    try
+    {
+      await Task.Delay(160, token);
+      if (gen != _textSearchGeneration || token.IsCancellationRequested) return;
+      try
+      {
+        await RunTextSearch(searchQuery);
+      }
+      catch
+      {
+        results.Clear();
+      }
+    }
+    catch (OperationCanceledException)
+    {
+      return;
+    }
+    finally
+    {
+      if (gen == _textSearchGeneration)
+      {
+        isLoadingText = false;
+        await InvokeAsync(StateHasChanged);
+      }
+    }
+  }
+
+  private async Task RunTextSearch(string q)
+  {
+    results.Clear();
+    var lower = q.ToLowerInvariant();
+    var materialsBase = await GetMaterialsListBasePathAsync();
+
+    var materielsQuery = await ITStockManagmentService.GetMateriels();
+    var materiels = materielsQuery.ToList();
+    var matHits = materiels
+      .Where(m =>
+        (m.MaterielName != null && m.MaterielName.ToLowerInvariant().Contains(lower)) ||
+        (m.SerialNumber != null && m.SerialNumber.ToLowerInvariant().Contains(lower)) ||
+        (m.Type != null && m.Type.ToLowerInvariant().Contains(lower)))
+      .Take(5)
+      .Select(m => new SearchResult
+      {
+        Category = "Matériels",
+        Icon = "inventory_2",
+        Title = m.MaterielName ?? "",
+        Subtitle = $"Type : {m.Type}  •  IT : {m.QuantityITStock}  •  PDR : {m.QuantityPDRStock}",
+        Badge = (m.QuantityITStock + m.QuantityPDRStock) <= 5 ? "bas" : null,
+        Url = $"{materialsBase}?materialId={m.Id}"
+      });
+    results.AddRange(matHits);
+
+    var requestsQuery = await ITStockManagmentService.GetRequests(new Radzen.Query { });
+    var requests = requestsQuery.ToList();
+    var reqHits = requests
+      .Where(r => r.Title != null && r.Title.ToLowerInvariant().Contains(lower))
+      .Take(3)
+      .Select(r => new SearchResult
+      {
+        Category = "Demandes",
+        Icon = "description",
+        Title = r.Title ?? "(sans titre)",
+        Subtitle = $"Statut : {r.Status}  •  {r.Date:dd/MM/yyyy}",
+        Badge = r.Status == "Urgent" ? "urgent" : null,
+        Url = "/purchase-page"
+      });
+    results.AddRange(reqHits);
+
+    for (var i = 0; i < results.Count; i++)
+      results[i].FlatIndex = i;
+
+    showDropdown = true;
+  }
+
+  private void OnFocus()
+  {
+    if (results.Count > 0) showDropdown = true;
+  }
+
+  private async Task OnBlur()
+  {
+    await Task.Delay(200);
+    await InvokeAsync(() =>
+    {
+      showDropdown = false;
+      StateHasChanged();
+    });
+  }
+
+  private void OnKeyDown(KeyboardEventArgs e)
+  {
+    if (results.Count == 0) return;
+
+    if (e.Key == "ArrowDown")
+      selectedIndex = Math.Min(selectedIndex + 1, results.Count - 1);
+    else if (e.Key == "ArrowUp")
+      selectedIndex = Math.Max(selectedIndex - 1, 0);
+    else if (e.Key == "Enter" && selectedIndex >= 0 && selectedIndex < results.Count)
+      NavigateTo(results[selectedIndex].Url);
+    else if (e.Key == "Escape")
+    {
+      showDropdown = false;
+      selectedIndex = -1;
+    }
+  }
+
+  private void NavigateTo(string url)
+  {
+    showDropdown = false;
+    searchQuery = "";
+    selectedIndex = -1;
+    NavigationManager.NavigateTo(url);
+  }
+
+  private string GetPlaceholder() => isListening ? "Écoute…" : "Rechercher matériels, demandes…";
+
+  private async Task ToggleVoice()
+  {
+    if (!voiceSupported || _selfRef == null) return;
+    voiceStatusText = "";
+    if (isListening)
+    {
+      await JS.InvokeVoidAsync("SmartSearch.stopVoice");
+      isListening = false;
+      await InvokeAsync(StateHasChanged);
+      return;
+    }
+    isListening = true;
+    searchQuery = "";
+    results.Clear();
+    showDropdown = false;
+    await InvokeAsync(StateHasChanged);
+    await JS.InvokeVoidAsync("SmartSearch.startVoice", _selfRef);
+  }
+
+  [JSInvokable]
+  public async Task OnVoiceResult(string transcript)
+  {
+    isListening = false;
+    voiceStatusText = "";
+    searchQuery = transcript;
+    await InvokeAsync(StateHasChanged);
+    var gen = ++_textSearchGeneration;
+    isLoadingText = true;
+    showDropdown = true;
+    await InvokeAsync(StateHasChanged);
+    try
+    {
+      await RunTextSearch(transcript);
+    }
+    catch
+    {
+      results.Clear();
+    }
+    finally
+    {
+      if (gen == _textSearchGeneration)
+        isLoadingText = false;
+      await InvokeAsync(StateHasChanged);
+    }
+    await JS.InvokeVoidAsync("SmartSearch.focusInput", "afSearchInput");
+  }
+
+  [JSInvokable]
+  public Task OnVoiceError(string error)
+  {
+    isListening = false;
+    voiceStatusText = error == "no-speech" ? "Aucune parole détectée. Réessayez." :
+                      error == "not-allowed" ? "Accès au micro refusé. Vérifiez les autorisations du navigateur." :
+                      $"Erreur vocale : {error}";
+    return InvokeAsync(StateHasChanged);
+  }
+
+  [JSInvokable]
+  public Task OnVoiceEnd()
+  {
+    isListening = false;
+    return InvokeAsync(StateHasChanged);
+  }
+
+  private async Task OpenImageModal()
+  {
+    ResetImageState();
+    showImageModal = true;
+    await InvokeAsync(StateHasChanged);
+    await Task.Delay(100);
+    if (_selfRef != null)
+      await JS.InvokeVoidAsync("SmartSearch.initImageDrop", "afDropZone", _selfRef);
+  }
+
+  private void CloseImageModal()
+  {
+    showImageModal = false;
+    ResetImageState();
+  }
+
+  private void ResetImageState()
+  {
+    imageError = null;
+    imageSearchMessage = null;
+    imageResults.Clear();
+    imageUploading = false;
+  }
+
+  private async Task OnInputFileSelected(InputFileChangeEventArgs e)
+  {
+    if (_selfRef == null || e.FileCount == 0) return;
+    var file = e.File;
+    await using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+    using var ms = new MemoryStream();
+    await stream.CopyToAsync(ms);
+    var bytes = ms.ToArray();
+    var base64 = Convert.ToBase64String(bytes);
+    await OnImageReady(base64, file.ContentType, file.Name);
+  }
+
+  [JSInvokable]
+  public async Task OnImageReady(string base64, string mimeType, string fileName)
+  {
+    imageUploading = true;
+    imageError = null;
+    imageResults.Clear();
+    imageSearchMessage = null;
+    await InvokeAsync(StateHasChanged);
+
+    try
+    {
+      var materialsBase = await GetMaterialsListBasePathAsync();
+      var client = HttpClientFactory.CreateClient();
+      var baseUri = NavigationManager.BaseUri.TrimEnd('/');
+      var payload = new ImageSearchApiRequest      {
+        Base64Image = base64,
+        MimeType = mimeType,
+        FileName = fileName
+      };
+      var content = new StringContent(
+        JsonSerializer.Serialize(payload, JsonWriteOptions),
+        System.Text.Encoding.UTF8,
+        "application/json");
+
+      var response = await client.PostAsync($"{baseUri}/api/image-search", content);
+
+      if (response.IsSuccessStatusCode)
+      {
+        var json = await response.Content.ReadAsStringAsync();
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+
+        imageSearchMessage = root.TryGetProperty("message", out var msgProp) && msgProp.ValueKind != JsonValueKind.Null
+          ? msgProp.GetString() : null;
+
+        if (root.TryGetProperty("results", out var resultsProp))
+        {
+          foreach (var item in resultsProp.EnumerateArray())
+          {
+            var rawUrl = item.TryGetProperty("url", out var u) ? u.GetString() : null;
+            imageResults.Add(new SearchResult
+            {
+              Category = "Matériels",
+              Icon = "inventory_2",
+              Title = item.GetProperty("title").GetString() ?? "",
+              Subtitle = item.GetProperty("subtitle").GetString() ?? "",
+              Badge = item.TryGetProperty("badge", out var b) && b.ValueKind != JsonValueKind.Null
+                ? b.GetString() : null,
+              Url = string.IsNullOrEmpty(rawUrl) ? materialsBase : RewriteMaterialUrlFromApi(rawUrl, materialsBase)
+            });
+          }
+        }
+      }
+      else
+      {
+        imageSearchMessage = "Échec de la recherche. Veuillez réessayer.";
+      }
+    }
+    catch
+    {
+      imageSearchMessage = "Impossible de joindre le service de recherche.";
+    }
+    finally
+    {
+      imageUploading = false;
+      await InvokeAsync(StateHasChanged);
+    }
+  }
+
+  [JSInvokable]
+  public Task OnImageError(string error)
+  {
+    imageError = error;
+    imageUploading = false;
+    return InvokeAsync(StateHasChanged);
+  }
+
+  private sealed class ImageSearchApiRequest
+  {
+    public string Base64Image { get; set; } = "";
+    public string MimeType { get; set; } = "";
+    public string FileName { get; set; } = "";
+  }
+
+  public class SearchResult
+  {
+    public int FlatIndex { get; set; }
+    public string Category { get; set; } = "";
+    public string Icon { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public string? Badge { get; set; }
+    public string Url { get; set; } = "";
+  }
+}

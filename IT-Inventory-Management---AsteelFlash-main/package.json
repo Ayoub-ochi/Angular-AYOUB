@@ -1,0 +1,15 @@
+{
+  "name": "it-inventory-management---asteelflash-main",
+  "version": "1.0.0",
+  "description": "**AsteelFlash IT Inventory Management**   A full-stack web application developed during my graduation internship at Asteelflash to automate and streamline the company's IT asset tracking process. This system replaces error-prone manual spreadsheets with a secure, web-based solution..",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "shepherd.js": "^15.2.2"
+  }
+}

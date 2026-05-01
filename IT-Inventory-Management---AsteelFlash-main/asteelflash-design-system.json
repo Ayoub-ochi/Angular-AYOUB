@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "project": "AsteelFlash IT Inventory",
+    "version": "1.0.0",
+    "description": "Design system reference for Cursor — liquid glass style, dual-mode (dark + light). Apply colors, typography, effects, and component rules without touching layout structure or positions.",
+    "authors": ["Hassen Mechergui", "Ayoub Ochi"],
+    "instructions": "Paste this file into Cursor chat and say: 'Apply this design system to all components. Do not change layout, structure, or component positions — only update visual styling, colors, borders, backgrounds, and effects.'"
+  },
+
+  "modes": {
+    "dark": {
+      "label": "Dark Glass (Night Mode)",
+      "toggle_state": "moon icon active, dot on right",
+      "page_background": {
+        "type": "gradient",
+        "value": "linear-gradient(135deg, #0d1e3a 0%, #060e1c 40%, #100818 70%, #0a1428 100%)"
+      }
+    },
+    "light": {
+      "label": "Light Glass (Day Mode)",
+      "toggle_state": "sun icon active, dot on left",
+      "page_background": {
+        "type": "gradient",
+        "value": "linear-gradient(135deg, #b8cce8 0%, #ccd8f4 25%, #ddd0ee 50%, #c8ddf4 75%, #b8d0ec 100%)"
+      }
+    }
+  },
+
+  "brand": {
+    "name": "ASTEELFLASH",
+    "tagline": "Your EMS Partner",
+    "logo_mark": {
+      "text": "AF",
+      "background": "linear-gradient(135deg, #e0001e, #900010)",
+      "border": "1px solid rgba(255, 100, 100, 0.3)",
+      "border_radius": "10px",
+      "width": "35-38px",
+      "height": "35-38px",
+      "font_size": "11px",
+      "font_weight": 800,
+      "color": "#ffffff",
+      "note": "Always solid red — never glass, never transparent"
+    },
+    "accent_red": {
+      "primary": "#c0001a",
+      "hover": "#a80016",
+      "glow": "#ff4060",
+      "light_glow": "#ff6070",
+      "note": "Primary brand red — use for active states, CTAs, hero cards, logo. Always solid, never transparent."
+    }
+  },
+
+  "glass_effect": {
+    "description": "Liquid glass — frosted translucent surfaces with backdrop blur. The page gradient shows through every panel.",
+    "base": {
+      "backdrop_filter": "blur(20px)",
+      "webkit_backdrop_filter": "blur(20px)"
+    },
+    "strong": {
+      "backdrop_filter": "blur(30px)",
+      "webkit_backdrop_filter": "blur(30px)"
+    },
+    "subtle": {
+      "backdrop_filter": "blur(12px)",
+      "webkit_backdrop_filter": "blur(12px)"
+    },
+    "dark_mode": {
+      "card_background": "rgba(255, 255, 255, 0.04)",
+      "card_border": "1px solid rgba(255, 255, 255, 0.09)",
+      "card_strong_background": "rgba(255, 255, 255, 0.07)",
+      "card_strong_border": "1px solid rgba(255, 255, 255, 0.13)",
+      "small_element_background": "rgba(255, 255, 255, 0.06)",
+      "small_element_border": "1px solid rgba(255, 255, 255, 0.10)"
+    },
+    "light_mode": {
+      "card_background": "rgba(255, 255, 255, 0.52)",
+      "card_border": "1px solid rgba(255, 255, 255, 0.78)",
+      "card_strong_background": "rgba(255, 255, 255, 0.65)",
+      "card_strong_border": "1px solid rgba(255, 255, 255, 0.85)",
+      "small_element_background": "rgba(255, 255, 255, 0.55)",
+      "small_element_border": "1px solid rgba(255, 255, 255, 0.75)"
+    }
+  },
+
+  "colors": {
+    "note": "All values are per-mode. Apply conditionally based on active mode.",
+    "dark": {
+      "text_primary": "rgba(255, 255, 255, 0.88)",
+      "text_secondary": "rgba(255, 255, 255, 0.45)",
+      "text_muted": "rgba(255, 255, 255, 0.25)",
+      "text_dim": "rgba(255, 255, 255, 0.18)",
+      "text_label": "rgba(255, 255, 255, 0.35)",
+      "text_section": "rgba(255, 255, 255, 0.18)",
+      "text_link": "#60a8ff",
+      "text_green": "#40d090",
+      "text_amber": "#f0a030",
+      "text_red": "#ff4060",
+      "text_on_red_bg": "#ffffff",
+      "divider": "rgba(255, 255, 255, 0.06)",
+      "hover_row": "rgba(192, 0, 26, 0.06)",
+      "table_header_bg": "rgba(255, 255, 255, 0.02)"
+    },
+    "light": {
+      "text_primary": "#1a2a40",
+      "text_secondary": "#5a7898",
+      "text_muted": "#90a8c0",
+      "text_dim": "#a0b8cc",
+      "text_label": "#7090b0",
+      "text_section": "rgba(255, 255, 255, 0.20)",
+      "text_link": "#185fa5",
+      "text_green": "#0f6e56",
+      "text_amber": "#854f0b",
+      "text_red": "#a32d2d",
+      "text_on_red_bg": "#ffffff",
+      "divider": "rgba(255, 255, 255, 0.45)",
+      "hover_row": "rgba(255, 255, 255, 0.30)",
+      "table_header_bg": "rgba(255, 255, 255, 0.35)"
+    },
+    "semantic": {
+      "success": { "dark_bg": "rgba(29,158,117,0.20)", "dark_border": "rgba(29,158,117,0.30)", "dark_text": "#40d090", "light_bg": "rgba(200,242,215,0.80)", "light_border": "rgba(29,158,117,0.25)", "light_text": "#0f6e56" },
+      "warning": { "dark_bg": "rgba(186,117,23,0.20)", "dark_border": "rgba(186,117,23,0.30)", "dark_text": "#f0a030", "light_bg": "rgba(252,230,185,0.80)", "light_border": "rgba(186,117,23,0.25)", "light_text": "#854f0b" },
+      "danger":  { "dark_bg": "rgba(192,0,26,0.20)", "dark_border": "rgba(192,0,26,0.30)", "dark_text": "#ff4060", "light_bg": "rgba(255,220,220,0.80)", "light_border": "rgba(192,0,26,0.20)", "light_text": "#a32d2d" },
+      "info":    { "dark_bg": "rgba(56,138,221,0.20)", "dark_border": "rgba(56,138,221,0.25)", "dark_text": "#60b0ff", "light_bg": "rgba(220,235,255,0.80)", "light_border": "rgba(24,95,165,0.18)", "light_text": "#185fa5" }
+    },
+    "chart_palette": ["#c0001a", "#185fa5", "#ba7517", "#0f6e56"],
+    "chart_palette_dark_alpha": ["rgba(192,0,26,0.70)", "rgba(55,138,221,0.60)", "rgba(239,159,39,0.60)", "rgba(29,158,117,0.60)"],
+    "chart_palette_light_alpha": ["rgba(192,0,26,0.65)", "rgba(24,95,165,0.55)", "rgba(186,117,23,0.55)", "rgba(15,110,86,0.55)"]
+  },
+
+  "typography": {
+    "font_family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "recommended_upgrade": "Space Grotesk (headings) + Inter (body)",
+    "scale": {
+      "page_title":      { "size": "17-18px", "weight": 700, "dark_color": "rgba(255,255,255,0.90)", "light_color": "#1a2a40" },
+      "card_title":      { "size": "11-12px", "weight": 600, "dark_color": "rgba(255,255,255,0.80)", "light_color": "#1a2a40" },
+      "stat_value":      { "size": "17-22px", "weight": 700, "dark_color": "rgba(255,255,255,0.88)", "light_color": "#1a2a40" },
+      "stat_label":      { "size": "9-10px",  "weight": 400, "letter_spacing": "0.4px", "dark_color": "rgba(255,255,255,0.35)", "light_color": "#7090b0" },
+      "nav_item":        { "size": "11.5px",  "weight": 500 },
+      "section_label":   { "size": "8.5-9px", "weight": 700, "letter_spacing": "2px", "text_transform": "uppercase", "dark_color": "rgba(255,255,255,0.18)", "light_color": "rgba(255,255,255,0.20)" },
+      "table_header":    { "size": "8.5-9px", "weight": 700, "letter_spacing": "1px", "text_transform": "uppercase" },
+      "table_cell":      { "size": "10.5-11px", "weight": 400 },
+      "badge":           { "size": "9-10px",  "weight": 700 },
+      "helper_text":     { "size": "9px",     "weight": 400 },
+      "logo_name":       { "size": "11-13px", "weight": 700, "letter_spacing": "1.2-1.5px", "color": "#ffffff" },
+      "logo_sub":        { "size": "8-9px",   "weight": 400, "letter_spacing": "1px", "text_transform": "uppercase", "dark_color": "rgba(255,255,255,0.30)", "light_color": "rgba(255,255,255,0.30)" }
+    }
+  },
+
+  "border_radius": {
+    "app_container": "20px",
+    "card": "14px",
+    "button": "10px",
+    "badge": "20px",
+    "icon_button": "9px",
+    "input": "10px",
+    "logo_mark": "10px",
+    "small_btn": "5-6px",
+    "status_pill": "20px"
+  },
+
+  "components": {
+
+    "app_container": {
+      "border_radius": "20px",
+      "overflow": "hidden",
+      "border": "1px solid",
+      "dark_border_color": "rgba(255,255,255,0.07)",
+      "light_border_color": "rgba(255,255,255,0.55)"
+    },
+
+    "sidebar": {
+      "width": "195-200px",
+      "note": "ALWAYS dark navy — same in both modes. This is the brand anchor.",
+      "dark": {
+        "background": "rgba(10, 18, 40, 0.75)",
+        "backdrop_filter": "blur(30px)",
+        "border_right": "1px solid rgba(255,255,255,0.07)"
+      },
+      "light": {
+        "background": "rgba(18, 32, 65, 0.86)",
+        "backdrop_filter": "blur(30px)",
+        "border_right": "1px solid rgba(255,255,255,0.12)"
+      },
+      "nav_item": {
+        "padding": "8px 15px",
+        "gap": "8px",
+        "border_left": "3px solid transparent",
+        "transition": "all 0.18s",
+        "hover": { "background": "rgba(192,0,26,0.12)", "border_left": "rgba(192,0,26,0.50)" },
+        "active": { "background": "rgba(192,0,26,0.22)", "border_left": "#c0001a", "text_color": "#ff6070", "icon_color": "#ff6070" },
+        "inactive": { "text_color": "rgba(255,255,255,0.36)", "icon_color": "rgba(255,255,255,0.36)" }
+      },
+      "footer_border_top": "1px solid rgba(255,255,255,0.07)"
+    },
+
+    "topbar": {
+      "height": "54-60px",
+      "padding": "0 18-24px",
+      "backdrop_filter": "blur(20-24px)",
+      "dark": {
+        "background": "rgba(255,255,255,0.03)",
+        "border_bottom": "1px solid rgba(255,255,255,0.07)"
+      },
+      "light": {
+        "background": "rgba(255,255,255,0.45)",
+        "border_bottom": "1px solid rgba(255,255,255,0.65)"
+      }
+    },
+
+    "search_bar": {
+      "height": "32-36px",
+      "width": "190-200px",
+      "border_radius": "8-10px",
+      "padding": "0 11-14px",
+      "backdrop_filter": "blur(12px)",
+      "dark": { "background": "rgba(255,255,255,0.06)", "border": "1px solid rgba(255,255,255,0.10)", "text": "rgba(255,255,255,0.70)", "placeholder": "rgba(255,255,255,0.20)", "icon": "rgba(255,255,255,0.25)" },
+      "light": { "background": "rgba(255,255,255,0.60)", "border": "1px solid rgba(255,255,255,0.80)", "text": "#1e3050", "placeholder": "#a0b8cc", "icon": "#90a8c0" }
+    },
+
+    "icon_button": {
+      "size": "30-32px",
+      "border_radius": "9px",
+      "backdrop_filter": "blur(12px)",
+      "dark": { "background": "rgba(255,255,255,0.06)", "border": "1px solid rgba(255,255,255,0.10)", "icon": "rgba(255,255,255,0.50)" },
+      "light": { "background": "rgba(255,255,255,0.60)", "border": "1px solid rgba(255,255,255,0.80)", "icon": "#5a7898" }
+    },
+
+    "notification_dot": {
+      "size": "6-7px",
+      "background": "#c0001a",
+      "border_dark": "1px solid rgba(10,20,36,0.8)",
+      "border_light": "1px solid rgba(255,255,255,0.80)",
+      "position": "top: 5px, right: 5px"
+    },
+
+    "hero_card": {
+      "note": "Red accent card — always solid gradient, never glass",
+      "background": "linear-gradient(135deg, #c0001a, #800010)",
+      "border": "1px solid rgba(255,130,130,0.30)",
+      "border_radius": "14px",
+      "padding": "15px",
+      "width": "168px",
+      "text_primary": "#ffffff",
+      "text_secondary": "rgba(255,255,255,0.65)",
+      "badge_background": "rgba(255,255,255,0.22)",
+      "badge_border": "1px solid rgba(255,255,255,0.30)",
+      "badge_text": "#ffffff"
+    },
+
+    "stat_card": {
+      "border_radius": "14px",
+      "padding": "13px 14px",
+      "backdrop_filter": "blur(20px)",
+      "dark": { "background": "rgba(255,255,255,0.04)", "border": "1px solid rgba(255,255,255,0.09)" },
+      "light": { "background": "rgba(255,255,255,0.52)", "border": "1px solid rgba(255,255,255,0.78)" },
+      "icon_variants": {
+        "red":   { "dark_bg": "rgba(192,0,26,0.25)", "dark_border": "rgba(192,0,26,0.30)", "dark_icon": "#ff4060", "light_bg": "rgba(192,0,26,0.10)", "light_border": "rgba(192,0,26,0.18)", "light_icon": "#c0001a" },
+        "blue":  { "dark_bg": "rgba(56,138,221,0.20)", "dark_border": "rgba(56,138,221,0.25)", "dark_icon": "#60b0ff", "light_bg": "rgba(24,95,165,0.10)", "light_border": "rgba(24,95,165,0.18)", "light_icon": "#185fa5" },
+        "green": { "dark_bg": "rgba(29,158,117,0.20)", "dark_border": "rgba(29,158,117,0.25)", "dark_icon": "#40d0a0", "light_bg": "rgba(15,110,86,0.10)", "light_border": "rgba(15,110,86,0.18)", "light_icon": "#0f6e56" }
+      }
+    },
+
+    "promo_card": {
+      "border_radius": "14px",
+      "padding": "13px 14px",
+      "backdrop_filter": "blur(16px)",
+      "dark": { "background": "rgba(15,110,86,0.18)", "border": "1px solid rgba(29,158,117,0.20)", "title": "rgba(100,220,170,0.90)", "subtitle": "rgba(29,158,117,0.60)", "icon_bg": "rgba(29,158,117,0.20)", "icon_border": "rgba(29,158,117,0.25)", "icon_color": "#40d090" },
+      "light": { "background": "rgba(200,242,218,0.65)", "border": "1px solid rgba(150,220,180,0.60)", "title": "#0f6e56", "subtitle": "#3b6d11", "icon_bg": "rgba(29,158,117,0.15)", "icon_border": "rgba(29,158,117,0.28)", "icon_color": "#0f6e56" }
+    },
+
+    "glass_card": {
+      "note": "Generic glass panel — used for chart cards, donut card, earn card",
+      "border_radius": "14px",
+      "padding": "13px 15px",
+      "backdrop_filter": "blur(20px)",
+      "dark": { "background": "rgba(255,255,255,0.04)", "border": "1px solid rgba(255,255,255,0.09)" },
+      "light": { "background": "rgba(255,255,255,0.52)", "border": "1px solid rgba(255,255,255,0.78)" }
+    },
+
+    "table": {
+      "card_border_radius": "14px",
+      "card_overflow": "hidden",
+      "backdrop_filter": "blur(20px)",
+      "dark": { "card_background": "rgba(255,255,255,0.04)", "card_border": "1px solid rgba(255,255,255,0.09)", "header_bg": "rgba(255,255,255,0.02)", "header_text": "rgba(255,255,255,0.20)", "row_border": "1px solid rgba(255,255,255,0.04)", "row_hover": "rgba(192,0,26,0.06)", "toolbar_border": "1px solid rgba(255,255,255,0.06)" },
+      "light": { "card_background": "rgba(255,255,255,0.52)", "card_border": "1px solid rgba(255,255,255,0.78)", "header_bg": "rgba(255,255,255,0.35)", "header_text": "#90a8c0", "row_border": "1px solid rgba(255,255,255,0.40)", "row_hover": "rgba(255,255,255,0.30)", "toolbar_border": "1px solid rgba(255,255,255,0.50)" },
+      "cell_padding": "8-9px 12px",
+      "layout": "fixed"
+    },
+
+    "status_badge": {
+      "padding": "2px 8px",
+      "border_radius": "20px",
+      "font_size": "9px",
+      "font_weight": 700,
+      "backdrop_filter": "blur(6px)",
+      "states": {
+        "active":   { "dark_bg": "rgba(29,158,117,0.20)", "dark_border": "rgba(29,158,117,0.30)", "dark_text": "#40d090", "light_bg": "rgba(200,242,215,0.80)", "light_border": "rgba(29,158,117,0.25)", "light_text": "#0f6e56" },
+        "pending":  { "dark_bg": "rgba(186,117,23,0.20)", "dark_border": "rgba(186,117,23,0.30)", "dark_text": "#f0a030", "light_bg": "rgba(252,230,185,0.80)", "light_border": "rgba(186,117,23,0.25)", "light_text": "#854f0b" },
+        "returned": { "dark_bg": "rgba(192,0,26,0.20)", "dark_border": "rgba(192,0,26,0.30)", "dark_text": "#ff4060", "light_bg": "rgba(255,220,220,0.80)", "light_border": "rgba(192,0,26,0.20)", "light_text": "#a32d2d" }
+      }
+    },
+
+    "requester_tag": {
+      "padding": "3px 9px",
+      "border_radius": "5px",
+      "font_size": "10px",
+      "font_weight": 600,
+      "letter_spacing": "0.5px",
+      "variants": {
+        "sarah_williams": { "dark_bg": "rgba(56,138,221,0.20)", "dark_border": "rgba(56,138,221,0.25)", "dark_text": "#60b0ff", "light_bg": "#e6f0fb", "light_border": "#b5d4f4", "light_text": "#185fa5" },
+        "john_doe":       { "dark_bg": "rgba(127,119,221,0.20)", "dark_border": "rgba(127,119,221,0.25)", "dark_text": "#a080ff", "light_bg": "#eeedfe", "light_border": "#afa9ec", "light_text": "#534ab7" },
+        "office_upgrade": { "dark_bg": "rgba(186,117,23,0.20)", "dark_border": "rgba(186,117,23,0.25)", "dark_text": "#f0a030", "light_bg": "#faeeda", "light_border": "#fac775", "light_text": "#854f0b" },
+        "david_brown":    { "dark_bg": "rgba(29,158,117,0.20)", "dark_border": "rgba(29,158,117,0.25)", "dark_text": "#40d090", "light_bg": "#eaf3de", "light_border": "#c0dd97", "light_text": "#3b6d11" }
+      }
+    },
+
+    "mode_toggle": {
+      "background_dark": "rgba(255,255,255,0.06)",
+      "background_light": "rgba(255,255,255,0.07)",
+      "border_dark": "1px solid rgba(255,255,255,0.10)",
+      "border_light": "1px solid rgba(255,255,255,0.12)",
+      "border_radius": "20px",
+      "padding": "3px",
+      "button_size": "20px",
+      "active_button_bg": "#c0001a",
+      "icons": { "sun": "day mode icon — active in light mode", "moon": "night mode icon — active in dark mode" }
+    },
+
+    "primary_button": {
+      "background": "#c0001a",
+      "color": "#ffffff",
+      "border": "none",
+      "border_radius": "7-10px",
+      "padding": "7px 14px",
+      "font_size": "12px",
+      "font_weight": 500,
+      "hover_background": "#a80016"
+    },
+
+    "ghost_button": {
+      "border_radius": "7-10px",
+      "padding": "7px 14px",
+      "font_size": "12px",
+      "font_weight": 500,
+      "backdrop_filter": "blur(5px)",
+      "dark": { "background": "rgba(255,255,255,0.06)", "border": "1px solid rgba(255,255,255,0.10)", "text": "rgba(255,255,255,0.55)" },
+      "light": { "background": "rgba(255,255,255,0.55)", "border": "1px solid rgba(255,255,255,0.75)", "text": "#5a7898" }
+    },
+
+    "pagination": {
+      "button_size": "28px",
+      "border_radius": "6px",
+      "backdrop_filter": "blur(5px)",
+      "dark": { "bg": "rgba(255,255,255,0.06)", "border": "1px solid rgba(255,255,255,0.10)", "text": "rgba(255,255,255,0.40)" },
+      "light": { "bg": "rgba(255,255,255,0.55)", "border": "1px solid rgba(255,255,255,0.75)", "text": "#7090b0" },
+      "active": { "bg": "#c0001a", "border": "#c0001a", "text": "#ffffff", "font_weight": 600 }
+    },
+
+    "filter_tab": {
+      "padding": "5px 12px",
+      "border_radius": "6px",
+      "font_size": "11px",
+      "font_weight": 500,
+      "active_dark":   { "background": "rgba(192,0,26,0.20)", "border": "1px solid rgba(192,0,26,0.30)", "text": "#ff4060" },
+      "active_light":  { "background": "#fdeaea", "border": "1px solid #f5b0b8", "text": "#c0001a" },
+      "inactive_dark":  { "text": "rgba(255,255,255,0.30)", "border": "1px solid transparent" },
+      "inactive_light": { "text": "#90a8c0", "border": "1px solid transparent" }
+    },
+
+    "qty_badge": {
+      "size": "22-26px",
+      "border_radius": "5px",
+      "font_size": "12px",
+      "font_weight": 600,
+      "single_dark":  { "background": "rgba(255,255,255,0.07)", "border": "1px solid rgba(255,255,255,0.12)", "text": "rgba(255,255,255,0.80)" },
+      "single_light": { "background": "rgba(255,255,255,0.55)", "border": "1px solid rgba(255,255,255,0.75)", "text": "#1a2a40" },
+      "multi_dark":   { "background": "rgba(192,0,26,0.22)", "border": "1px solid rgba(192,0,26,0.35)", "text": "#ff4060" },
+      "multi_light":  { "background": "#fdeaea", "border": "1px solid #f5b0b8", "text": "#c0001a" },
+      "multi_threshold": 2
+    },
+
+    "progress_bar": {
+      "height": "4-5px",
+      "border_radius": "3px",
+      "dark_track": "rgba(255,255,255,0.07)",
+      "light_track": "rgba(0,0,0,0.07)",
+      "fill_colors": { "red": "#c0001a", "blue": "#185fa5", "amber": "#ba7517", "green": "#0f6e56" }
+    },
+
+    "avatar": {
+      "size": "26-32px",
+      "background": "linear-gradient(135deg, #e0001e, #800010)",
+      "border_radius": "7-8px",
+      "text": "#ffffff",
+      "font_size": "9-11px",
+      "font_weight": 700
+    },
+
+    "donut_chart": {
+      "cutout": "68%",
+      "border_width": 3,
+      "border_color_dark": "rgba(13,30,58,0.90)",
+      "border_color_light": "rgba(255,255,255,0.85)",
+      "colors": ["#c0001a", "#185fa5", "#ba7517", "#0f6e56"]
+    },
+
+    "bar_chart": {
+      "border_radius_on_bars": 6,
+      "grid_color_dark": "rgba(255,255,255,0.05)",
+      "grid_color_light": "rgba(0,0,0,0.05)",
+      "tick_color_dark": "rgba(255,255,255,0.25)",
+      "tick_color_light": "#90a8c0",
+      "tick_font_size": 9,
+      "colors_dark": ["rgba(192,0,26,0.70)", "rgba(55,138,221,0.60)", "rgba(29,158,117,0.60)"],
+      "colors_light": ["rgba(192,0,26,0.65)", "rgba(24,95,165,0.55)", "rgba(15,110,86,0.55)"]
+    }
+  },
+
+  "spacing": {
+    "content_padding": "14-16px 18-20px",
+    "card_padding": "13-15px 14-16px",
+    "row_gap": "10-12px",
+    "column_gap": "10-12px",
+    "nav_item_padding": "8px 15px",
+    "section_label_padding": "13px 15px 4px"
+  },
+
+  "transitions": {
+    "nav_item": "all 0.18s",
+    "row_hover": "background 0.15s",
+    "toggle": "all 0.20s",
+    "button": "all 0.15s",
+    "mode_switch": "all 0.25s ease"
+  },
+
+  "layout_rules": {
+    "CRITICAL": "DO NOT change layout structure, grid positions, flex order, widths, heights, or component positions. Only update visual styling.",
+    "sidebar_width": "195-200px — fixed, do not change",
+    "topbar_height": "54-60px — fixed, do not change",
+    "grid_mid_row": "1fr 192px",
+    "grid_bottom_row": "1fr 210px",
+    "top_stats_layout": "hero card (168px fixed) + 3 equal flex cards + 1 flex promo card"
+  },
+
+  "cursor_instructions": {
+    "how_to_use": [
+      "1. Open Cursor and target a component file with Ctrl+K or @filename",
+      "2. Paste the relevant section of this JSON and say: 'Apply these exact styles to this component. Do not change layout or JSX structure.'",
+      "3. For dark/light mode: say 'Apply dark mode values from this JSON' or 'Apply light mode values'",
+      "4. For the mode toggle: say 'When isDark is true apply dark values, when false apply light values from this JSON'",
+      "5. Run a final audit: 'Check all components match this design token file. Report any mismatches.'"
+    ],
+    "safe_to_change": ["background", "border", "border-radius", "color", "backdrop-filter", "box-shadow", "opacity", "transition", "font-size", "font-weight", "letter-spacing", "padding (internal only)"],
+    "never_change": ["width", "height", "display", "flex-direction", "grid-template-columns", "position", "margin between components", "z-index", "overflow on layout containers", "component order", "JSX structure"]
+  }
+}

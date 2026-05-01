@@ -1,0 +1,52 @@
+@page "/employees-super-admin"
+
+<AuthorizeView Roles="SuperAdmin">
+    <Authorized >
+<PageTitle>Employés</PageTitle>
+<RadzenStack>
+    <RadzenRow AlignItems="AlignItems.Center">
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenText Text="Employés" TextStyle="TextStyle.H3" TagName="TagName.H1" style="margin: 0" />
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                <RadzenSplitButton Icon="get_app" Text="Exporter" Click="@ExportClick" Variant="Variant.Flat" Shade="Shade.Lighter">
+                    <RadzenSplitButtonItem Text="Excel" Value="xlsx" />
+                    <RadzenSplitButtonItem Text="CSV" Value="csv" />
+                </RadzenSplitButton>
+                <RadzenButton Icon="add_circle_outline" Text="Ajouter un employé" Click="@AddButtonClick" Variant="Variant.Flat" />
+            </RadzenStack>
+        </RadzenColumn>
+    </RadzenRow>
+    <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">Double-cliquez sur une ligne pour modifier.</RadzenText>
+    <RadzenTextBox Placeholder="Rechercher…" style="display: block; width: 100%" @oninput="@Search" aria-label="Rechercher dans toutes les colonnes" />
+    <RadzenRow>
+      <RadzenColumn SizeMD="12">
+        <RadzenDataGrid @ref="grid0" ColumnWidth="200px" AllowFiltering="true" FilterMode="FilterMode.Advanced" AllowPaging="true" AllowSorting="true" ShowPagingSummary="true" PageSizeOptions="@(new int[]{5, 10, 20, 30})"
+            Data="@employees" TItem="ITStockM.Models.ITStockManagment.Employee" RowDoubleClick="@EditRow">
+            <Columns>
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="Id" Title="Id" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="FullName" Title="Nom complet" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="Email" Title="Email" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="Password" Title="Mot de passe" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="Post" Title="Poste" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="PhoneNumber" Title="Téléphone" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Property="Service" Title="Service" />
+                <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Employee" Filterable="false" Sortable="false" Width="70px" TextAlign="TextAlign.Center">
+                    <Template Context="emp">
+                        <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" Size="ButtonSize.Medium"
+                            Shade="Shade.Lighter" Variant="Variant.Flat"
+                            Click="@(args => GridDeleteButtonClick(args, emp))" @onclick:stopPropagation="true" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    </RadzenColumn>
+  </RadzenRow>
+</RadzenStack>
+
+    </Authorized>
+    <NotAuthorized>
+        <ITStockM.Components.Pages.auth.RedirectToAccessDenied />
+    </NotAuthorized>
+</AuthorizeView>

@@ -1,0 +1,422 @@
+﻿
+<style>
+    .material-details-container {
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    }
+
+    .material-details-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: var(--rz-primary);
+    border-radius: 3px 0 0 3px;
+    }
+
+    .material-details-header {
+    position: relative;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    }
+
+    .material-details-header::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 1.5rem;
+    opacity: 0.7;
+
+    }
+
+    .material-property {
+    margin-bottom: 1.25rem;
+    position: relative;
+    }
+
+    .material-property-label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--rz-text-tertiary-color);
+    }
+
+    .material-property-label::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.5rem;
+    background-color: var(--rz-primary);
+    border-radius: 50%;
+    opacity: 0.7;
+    }
+
+    .material-property-value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--rz-text-color);
+    padding-left: 1rem;
+    }
+
+
+
+    .datagrid-container {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .datagrid-container :deep(.rz-datatable-header) {
+    background-color: #f9fafb;
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    }
+
+    .datagrid-container :deep(.rz-grid-table) {
+    border-collapse: separate;
+    border-spacing: 0;
+    }
+
+    .datagrid-container :deep(.rz-datatable-thead th) {
+    background-color: #f3f4f6;
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    }
+
+    .datagrid-container :deep(.rz-grid-table td) {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    }
+
+    .datagrid-container :deep(.rz-datatable-data tr:hover) {
+    background-color: #f9fafb;
+    }
+
+    .QuantityPDRStock-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    }
+
+    .QuantityPDRStock-high {
+    background-color: #d1fae5;
+    color: #065f46;
+    }
+
+    .QuantityPDRStock-medium {
+    background-color: #fef3c7;
+    color: #92400e;
+    }
+
+    .QuantityPDRStock-low {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    }
+
+    .material-meta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(0, 0, 0, 0.1);
+    }
+
+    .meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 8px;
+    min-width: 80px;
+    }
+
+    .meta-label {
+    font-size: 0.7rem;
+    color: var(--rz-text-tertiary-color);
+    text-transform: uppercase;
+    }
+
+    .meta-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--rz-primary);
+    }
+
+    .properties-container {
+    display: flex;
+    flex-wrap: wrap;
+    }
+
+    .property-column {
+    flex: 1;
+    min-width: 200px;
+    }
+
+    .ChangeLink:hover {
+    cursor: pointer;
+    text-decoration: underline;
+    }
+
+    .change-link {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--rz-primary);
+    background-color: var(--rz-primary-lighter);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    }
+
+    .change-link:hover {
+    background-color: var(--rz-primary-light);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+    }
+
+    .change-link span {
+    margin-left: 4px;
+    }
+</style>
+
+<RadzenStack Gap="1.5rem" Orientation="Orientation.Vertical" JustifyContent="JustifyContent.SpaceBetween">
+    @if (HeaderMateriel != null)
+    {
+        <div class="af-detail-header af-card" style="border-left:5px solid var(--navy-brand);border-radius:0 var(--radius-lg) var(--radius-lg) 0;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2 style="font-size:1.5rem;font-weight:700;color:var(--navy-brand);margin:0">@HeaderMateriel.MaterielName</h2>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+                    <span class="af-badge af-badge-navy">@HeaderMateriel.Type</span>
+                    @if (!string.IsNullOrEmpty(HeaderMateriel.SerialNumber))
+                    {
+                        <span style="font-size:12px;color:var(--af-text-muted)">N° série : @HeaderMateriel.SerialNumber</span>
+                    }
+                    @{ var daysLeft = (HeaderMateriel.Warranty - DateTime.Today).Days; }
+                    <span class="af-badge @(daysLeft < 30 ? "af-badge-danger" : daysLeft < 180 ? "af-badge-warning" : "af-badge-success")">
+                        @(daysLeft < 0 ? "Garantie expirée" : $"Garantie : {daysLeft} j restants")
+                    </span>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="@($"{NavManager.BaseUri.TrimEnd('/')}/materials-view-interface")" class="rz-button rz-button-md rz-secondary">← Retour</a>
+                <button type="button" class="af-btn-primary" @onclick="ExportPdf">
+                    <span class="rzi" style="font-size:14px;vertical-align:middle">picture_as_pdf</span> Exporter en PDF
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="af-tab-bar">
+        <button type="button" class="af-tab @(activeTab == 0 ? "af-tab-active" : "")" @onclick="@(() => activeTab = 0)">Vue d'ensemble</button>
+        <button type="button" class="af-tab @(activeTab == 1 ? "af-tab-active" : "")" @onclick="@(() => activeTab = 1)">Historique des affectations</button>
+        <button type="button" class="af-tab @(activeTab == 2 ? "af-tab-active" : "")" @onclick="@(() => activeTab = 2)">Historique des livraisons</button>
+    </div>
+
+    @if (activeTab == 0)
+    {
+        <div class="material-details-container">
+            <div class="material-details-header">
+                <RadzenText TextStyle="TextStyle.H6" Style="margin: 0; font-weight: 600;">Détails du matériel</RadzenText>
+                <RadzenIcon Icon="Assignment"></RadzenIcon>
+            </div>
+
+            <div class="properties-container">
+                <div class="property-column">
+                    <div class="material-property">
+                        <div class="material-property-label">Nom du matériel</div>
+                        <div class="material-property-value">@deliveryOrderMateriels.FirstOrDefault().Materiel.MaterielName</div>
+                    </div>
+                </div>
+
+                <div class="property-column">
+                    <div class="material-property">
+                        <div class="material-property-label">Type</div>
+                        <div class="material-property-value">@deliveryOrderMateriels.FirstOrDefault().Materiel.Type</div>
+                    </div>
+                </div>
+                @if (Role != "Purchasing" && (CurrentCondition == "IT" || CurrentCondition == "Repairing" || CurrentCondition == "Irreparable"))
+                {
+                    <div class="property-column">
+                        <div class="material-property">
+                            <div class="material-property-label">État</div>
+                            <div class="material-property-value" style="display: flex; align-items: center;">
+                                <span>@(CurrentCondition == "IT" ? "Bon état" : CurrentCondition)</span>
+                                @if (CurrentCondition != "Irreparable")
+                                {
+                                    <span class="change-link" @onclick="ChangeCondition">
+                                        <RadzenIcon Icon="edit" Style="font-size: 14px; margin-left: 8px;" />
+                                        <span>Modifier</span>
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="material-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Total</div>
+                    <div class="meta-value">@deliveryOrderMateriels.Select(dlom => dlom.Materiel).Distinct().Sum(m => m.QuantityPDRStock + m.QuantityITStock)</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Bons de livraison</div>
+                    <div class="meta-value">@deliveryOrderMateriels.Select(dlom => dlom.DeliveryOrder).Distinct().Count()</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Fournisseurs</div>
+                    <div class="meta-value">@deliveryOrderMateriels.Select(dlom => dlom.DeliveryOrder.SupplierName).Distinct().Count()</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:stretch">
+            <div class="af-card" style="flex:1;min-width:280px;padding:1.25rem">
+                <div style="font-weight:600;margin-bottom:0.75rem;color:var(--af-text-primary)">Quantités en stock</div>
+                <div style="max-width:260px;margin:0 auto">
+                    <canvas id="af-stock-donut" width="240" height="240"></canvas>
+                </div>
+                <div style="margin-top:1rem;font-size:12px;color:var(--af-text-secondary);display:flex;flex-direction:column;gap:4px">
+                    <span><strong>IT</strong>: @DonutIt</span>
+                    <span><strong>PDR</strong>: @DonutPdr</span>
+                    <span><strong>En réparation</strong>: @DonutRepair</span>
+                    <span><strong>Irréparable</strong>: @DonutIrrep</span>
+                </div>
+            </div>
+            <div class="af-card" style="flex:1;min-width:280px;padding:1.25rem">
+                <div style="font-weight:600;margin-bottom:0.75rem;color:var(--af-text-primary)">Garantie</div>
+                @if (HeaderMateriel != null)
+                {
+                    <p style="margin:0 0 1rem;font-size:14px;color:var(--af-text-secondary)">
+                        Expire le <strong style="color:var(--af-text-primary)">@HeaderMateriel.Warranty.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</strong>
+                    </p>
+                }
+                <div style="font-weight:600;margin-bottom:0.5rem;color:var(--af-text-primary)">Statistiques rapides</div>
+                <ul style="margin:0;padding-left:1.1rem;font-size:13px;color:var(--af-text-secondary);line-height:1.6">
+                    <li>Lignes de livraison : @deliveryOrderMateriels.Count</li>
+                    <li>Fournisseurs distincts : @deliveryOrderMateriels.Select(d => d.DeliveryOrder.SupplierName).Distinct().Count()</li>
+                    <li>Événements d'affectation : @AssignmentHistory.Count()</li>
+                </ul>
+            </div>
+        </div>
+    }
+    else if (activeTab == 1)
+    {
+        @if (!AssignmentHistory.Any())
+        {
+            <div class="af-card" style="padding:3rem 1.5rem;text-align:center">
+                <RadzenIcon Icon="assignment_ind" Style="font-size:3rem;color:var(--navy-brand);opacity:0.5;display:block;margin:0 auto 1rem" />
+                <div style="font-size:14px;color:var(--af-text-muted)">Aucun historique d'affectation</div>
+            </div>
+        }
+        else
+        {
+            <div class="af-card" style="padding:1rem 1.25rem">
+                <div style="font-weight:600;margin-bottom:1rem">Affectations</div>
+                <div style="display:flex;flex-direction:column;gap:0">
+                    @foreach (var am in AssignmentHistory)
+                    {
+                        <div style="display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--af-card-border);align-items:flex-start">
+                            <div style="width:8px;height:8px;border-radius:50%;background:var(--navy-brand);margin-top:6px;flex-shrink:0"></div>
+                            <div style="flex:1;min-width:0">
+                                <div style="font-weight:600;font-size:14px;color:var(--af-text-primary)">@AssigneeDisplayName(am)</div>
+                                <div style="font-size:12px;color:var(--af-text-muted)">Qté : @am.Qte · @(am.Assignment?.Date.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("fr-FR")) ?? "—")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else if (activeTab == 2)
+    {
+        <div class="material-details-header">
+            <RadzenText TextStyle="TextStyle.H6" Style="margin: 0; font-weight: 600;">Détails du bon de livraison</RadzenText>
+            <RadzenIcon Icon="notes"></RadzenIcon>
+        </div>
+        <div class="datagrid-container">
+            <RadzenDataGrid @ref="grid0"
+                            AllowFiltering="true"
+                            AllowSorting="true"
+                            AllowPaging="true"
+                            PageSize="10"
+                            ShowPagingSummary="true"
+                            PageSizeOptions=@(new int[]{5, 10, 20, 30})
+                            Data="@deliveryOrderMateriels"
+                            TItem="ITStockM.Models.ITStockManagment.DeliveryOrderMateriel">
+                <Columns>
+                    <RadzenDataGridColumn Width="90px" TextAlign="TextAlign.Center" TItem="ITStockM.Models.ITStockManagment.DeliveryOrderMateriel" Property="Qte" Title="QTE">
+                        <Template Context="data">
+                            <div class="QuantityPDRStock-badge QuantityPDRStock-high">
+                                @data.Qte
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn Title="Fournisseur">
+                        <Template Context="data">
+                            <span>@data.DeliveryOrder.SupplierName</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn Title="Bon de livraison">
+                        <Template Context="data">
+                            <span>@data.DeliveryOrderNumber</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.DeliveryOrderMateriel" Title="Date de commande">
+                        <Template Context="data">
+                            <span>@data.DeliveryOrder.Date.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.DeliveryOrderMateriel" Property="Materiel.Warranty" Title="Garantie">
+                        <Template Context="data">
+                            <div style="display: flex; align-items: center;">
+                                <span>@data.Materiel.Warranty.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</span>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    @if (!string.IsNullOrEmpty(deliveryOrderMateriels.FirstOrDefault().Materiel.SerialNumber))
+                    {
+                        <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.DeliveryOrderMateriel" Property="Materiel.SerialNumber" Title="SN">
+                            <Template Context="data">
+                                <div style="display: flex; align-items: center;">
+                                    <span>@data.Materiel.SerialNumber</span>
+                                </div>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    }
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+    }
+</RadzenStack>

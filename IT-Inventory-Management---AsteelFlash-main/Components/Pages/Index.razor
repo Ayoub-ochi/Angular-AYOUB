@@ -1,0 +1,821 @@
+@page "/"
+@using System.Collections.Generic
+@using System.Globalization
+
+<PageTitle>Tableau de bord — Inventaire IT</PageTitle>
+
+<style>
+    .dashboard-container {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.5rem;
+    }
+
+    .dashboard-header {
+    grid-column: span 12;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    }
+
+    .dashboard-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--rz-text-title-color);
+    }
+
+    .dashboard-subtitle {
+    color: var(--rz-text-secondary-color);
+    margin-top: 0.25rem;
+    }
+
+    .dashboard-date {
+    font-size: 0.875rem;
+    color: var(--rz-text-secondary-color);
+    }
+
+    .kpi-card {
+    background-color: var(--rz-base-background-color);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    }
+
+    .kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .kpi-card-sm {
+    grid-column: span 3;
+    }
+
+    .kpi-card-md {
+    grid-column: span 6;
+    }
+
+    .kpi-card-lg {
+    grid-column: span 12;
+    }
+
+    .kpi-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    }
+
+    .kpi-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rz-text-secondary-color);
+    margin-bottom: 0.5rem;
+    }
+
+    .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--rz-text-title-color);
+    margin-bottom: 0.5rem;
+    }
+
+    .kpi-trend {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    }
+
+    .kpi-trend-up {
+    color: var(--rz-success-dark);
+    }
+
+    .kpi-trend-down {
+    color: var(--rz-danger-dark);
+    }
+
+    .kpi-trend-icon {
+    margin-right: 0.25rem;
+    }
+
+    .chart-container {
+    height: 300px;
+    }
+
+    .activity-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--rz-base-300);
+    }
+
+    .activity-item:last-child {
+    border-bottom: none;
+    }
+
+    .activity-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+    }
+
+    .activity-content {
+    flex: 1;
+    }
+
+    .activity-title {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    }
+
+    .activity-time {
+    font-size: 0.75rem;
+    color: var(--rz-text-secondary-color);
+    }
+
+    .quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--rz-base-background-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--rz-text-color);
+    }
+
+    .quick-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .quick-action-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+    }
+
+    .quick-action-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    }
+
+    .inventory-status {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--rz-base-300);
+    }
+
+    .inventory-status:last-child {
+    border-bottom: none;
+    }
+
+    .inventory-status-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    }
+
+    .inventory-status-content {
+    flex: 1;
+    }
+
+    .inventory-status-title {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    }
+
+    .inventory-status-subtitle {
+    font-size: 0.75rem;
+    color: var(--rz-text-secondary-color);
+    }
+
+    .inventory-status-value {
+    font-weight: 600;
+    margin-left: auto;
+    }
+
+    .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    }
+
+    .badge-primary {
+    background-color: var(--rz-primary-lighter);
+    color: var(--rz-primary-dark);
+    }
+
+    .badge-success {
+    background-color: var(--rz-success-lighter);
+    color: var(--rz-success-dark);
+    }
+
+    .badge-warning {
+    background-color: var(--rz-warning-lighter);
+    color: var(--rz-warning-dark);
+    }
+
+    .badge-danger {
+    background-color: var(--rz-danger-lighter);
+    color: var(--rz-danger-dark);
+    }
+
+    .badge-info {
+    background-color: var(--rz-info-lighter);
+    color: var(--rz-info-dark);
+    }
+
+    .badge-secondary {
+    background-color: var(--rz-secondary-lighter);
+    color: var(--rz-secondary-dark);
+    }
+
+    .progress-container {
+    width: 100%;
+    height: 0.5rem;
+    background-color: var(--rz-base-200);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    }
+
+    .progress-bar {
+    height: 100%;
+    border-radius: 9999px;
+    }
+
+    .progress-primary {
+    background-color: var(--rz-primary);
+    }
+
+    .progress-success {
+    background-color: var(--rz-success);
+    }
+
+    .progress-warning {
+    background-color: var(--rz-warning);
+    }
+
+    .progress-danger {
+    background-color: var(--rz-danger);
+    }
+
+    .bg-primary-light {
+    background-color: var(--rz-primary-lighter);
+    color: var(--rz-primary-dark);
+    }
+
+    .bg-success-light {
+    background-color: var(--rz-success-lighter);
+    color: var(--rz-success-dark);
+    }
+
+    .bg-warning-light {
+    background-color: var(--rz-warning-lighter);
+    color: var(--rz-warning-dark);
+    }
+
+    .bg-danger-light {
+    background-color: var(--rz-danger-lighter);
+    color: var(--rz-danger-dark);
+    }
+
+    .bg-info-light {
+    background-color: var(--rz-info-lighter);
+    color: var(--rz-info-dark);
+    }
+
+    .bg-secondary-light {
+    background-color: var(--rz-secondary-lighter);
+    color: var(--rz-secondary-dark);
+    }
+
+    .summary-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    }
+
+    .summary-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    }
+
+    .summary-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    }
+
+    .summary-title {
+    font-size: 1rem;
+    font-weight: 600;
+    }
+
+    .summary-content {
+    flex: 1;
+    }
+
+    .summary-footer {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+    }
+
+    .summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    }
+
+    .summary-stat-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    }
+
+    .summary-stat-label {
+    font-size: 0.75rem;
+    color: var(--rz-text-secondary-color);
+    }
+</style>
+
+<AuthorizeView Roles="SuperAdmin, Admin, Purchasing, PDR">
+    <Authorized>
+        <RadzenCard class="mb-4 rz-shadow-2" Style="border-radius: 12px; border: none; ">
+            <div class="dashboard-container af-page-enter">
+
+                <div class="dashboard-header">
+                    <div>
+                        <h1 class="dashboard-title">Tableau de bord Inventaire IT</h1>
+                        <p class="dashboard-subtitle">Vue d’ensemble de l’inventaire, des affectations et des demandes</p>
+                    </div>
+                    <div class="dashboard-date">
+                        <RadzenIcon Icon="calendar_today" /> @TodayLongDateFr
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card-sm af-kpi-card" style="--kpi-accent: var(--navy-brand)">
+                    <div class="kpi-icon bg-primary-light">
+                        <RadzenIcon Icon="inventory_2" />
+                    </div>
+                    <div class="kpi-title">Articles en inventaire</div>
+                    <div class="kpi-value">@totalMaterial</div>
+                    @if (totalMaterialAugment > 0)
+                    {
+                        <div class="kpi-trend kpi-trend-up">
+                            <RadzenIcon Icon="trending_up" Class="kpi-trend-icon" /> <span> @(totalMaterialAugment.ToString("F2")) % par rapport au mois dernier</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="kpi-trend kpi-trend-down">
+                            <RadzenIcon Icon="trending_down" Class="kpi-trend-icon" /> <span>@(totalMaterialAugment.ToString("F2")) % par rapport au mois dernier</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="kpi-card kpi-card-sm af-kpi-card" style="--kpi-accent: var(--navy-mid)">
+                    <div class="kpi-icon bg-success-light">
+                        <RadzenIcon Icon="assignment_turned_in" />
+                    </div>
+                    <div class="kpi-title">Affectations actives</div>
+                    <div class="kpi-value">@totalAssignments</div>
+                    @if (totalAssignmentsAugment > 0)
+                    {
+                        <div class="kpi-trend kpi-trend-up">
+                            <RadzenIcon Icon="trending_up" Class="kpi-trend-icon" /> @(totalAssignmentsAugment.ToString("F2")) % par rapport au mois dernier
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="kpi-trend kpi-trend-down">
+                            <RadzenIcon Icon="trending_down" Class="kpi-trend-icon" /> @(totalAssignmentsAugment.ToString("F2")) % par rapport au mois dernier
+                        </div>
+                    }
+                </div>
+
+                <div class="kpi-card kpi-card-sm af-kpi-card" style="--kpi-accent: var(--red-brand)">
+                    <div class="kpi-icon bg-warning-light">
+                        <RadzenIcon Icon="pending_actions" />
+                    </div>
+                    <div class="kpi-title">Demandes en attente</div>
+                    <div class="kpi-value">@pendingRequests</div>
+                </div>
+
+                <div class="kpi-card kpi-card-sm af-kpi-card" style="--kpi-accent: #8A2035">
+                    <div class="kpi-icon bg-info-light">
+                        <RadzenIcon Icon="local_shipping" />
+                    </div>
+                    <div class="kpi-title">Livraisons en attente</div>
+                    <div class="kpi-value">@pendingDeliveries</div>
+                </div>
+
+                <div class="kpi-card kpi-card-md af-kpi-inv-category">
+                    <div class="summary-card af-chart-card af-chart-card-inventory">
+                        <div class="summary-header af-chart-header" style="justify-content:space-between">
+                            <div class="summary-header">
+                                <div class="summary-icon bg-primary-light">
+                                    <RadzenIcon Icon="category" />
+                                </div>
+
+                                <div class="summary-title">Inventaire par catégorie</div>
+                            </div>
+                            <div class="af-chart-filter-wrap">
+                                État :
+                                <RadzenDropDown Data="@materialConditionOptions"
+                                                TextProperty="Label"
+                                                ValueProperty="Value"
+                                                Placeholder="État"
+                                                Class="field-input af-chart-filter"
+                                                TValue="string"
+                                                @bind-Value="@selectedMaterialCondition"
+                                                Name="Type"
+                                                Change="MaterialConditionsChange"
+                                                Style="width : 110px; border-radius:8px" />
+                            </div>
+                        </div>
+                        <div class="summary-content af-chart-canvas af-chart-canvas-pie">
+                            <div class="af-inventory-category-chart-wrap" @key="inventoryCategoryChartAnimKey">
+                                <RadzenChart>
+                                    <RadzenPieSeries Data="@inventoryByType" Title="disponible" CategoryProperty="Category" ValueProperty="Value">
+                                        <RadzenSeriesDataLabels Visible="true" />
+                                    </RadzenPieSeries>
+                                </RadzenChart>
+                            </div>
+                        </div>
+                        <div class="summary-footer af-chart-footer">
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@inventoryByType.Count</div>
+                                <div class="summary-stat-label af-chart-stat-label">Catégories</div>
+                            </div>
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">
+                                    @if (selectedMaterialCondition == "Good")
+                                    {
+                                        @Materiels.Sum(m => m.QuantityPDRStock + m.QuantityITStock)
+                                    }
+                                    else if (selectedMaterialCondition == "Repairing")
+                                    {
+                                        @Materiels.Sum(m => m.Repairing_Quantity)
+                                    }
+                                    else
+                                    {
+                                        @Materiels.Sum(m => m.IrreparableQuantity)
+                                    }
+                                </div>
+                                <div class="summary-stat-label af-chart-stat-label">Total articles</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card-md af-kpi-monthly-assignments">
+                    <div class="summary-card af-chart-card af-chart-card-monthly af-monthly-identity-card">
+                        <div class="summary-header af-chart-header" style="justify-content:space-between">
+                            <div class="summary-header">
+                                <div class="summary-icon bg-success-light">
+                                    <RadzenIcon Icon="monitoring" />
+                                </div>
+                                <div class="summary-title">Évolution mensuelle des affectations</div>
+                            </div>
+                            <div class="af-chart-filter-wrap af-monthly-filter-row">
+                                Type :
+                                <RadzenDropDown Data="@materialTypeOptions"
+                                                TextProperty="Label"
+                                                ValueProperty="Value"
+                                                Placeholder="Type"
+                                                Class="field-input af-chart-filter"
+                                                TValue="string"
+                                                @bind-Value="@selectedMaterialType"
+                                                Name="Type"
+                                                Change="AssignmentFilter"
+                                                Style="width:120px;border-radius:8px" />
+                                <span class="af-monthly-trend-pill @(growthAssignment >= 100 ? "up" : "down")">
+                                    <span class="rzi">@(growthAssignment >= 100 ? "trending_up" : "trending_down")</span>
+                                    @GrowthDirectionLabel
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="summary-content af-chart-canvas af-chart-canvas-bars">
+                            <div class="af-monthly-assignments-chart-wrap af-monthly-chart-new" @key="monthlyAssignmentsChartAnimKey">
+                                <RadzenChart Style="height:280px;width:100%;min-height:0">
+                                    <RadzenAreaSeries Data="@monthlyAssignments" CategoryProperty="Month" Title="Zone" ValueProperty="Count">
+                                        <RadzenSeriesDataLabels Visible="false" />
+                                    </RadzenAreaSeries>
+                                    <RadzenLineSeries Data="@monthlyAssignments" CategoryProperty="Month" Title="Affectations" ValueProperty="Count">
+                                        <RadzenSeriesDataLabels Visible="true" />
+                                    </RadzenLineSeries>
+                                    <RadzenValueAxis>
+                                        <RadzenGridLines Visible="true" />
+                                        <RadzenAxisTitle Text="Qté" />
+                                    </RadzenValueAxis>
+                                    <RadzenCategoryAxis>
+                                        <RadzenGridLines Visible="false" />
+                                        <RadzenAxisTitle Text="Mois" />
+                                    </RadzenCategoryAxis>
+                                </RadzenChart>
+                            </div>
+                        </div>
+
+                        <div class="summary-footer af-chart-footer af-monthly-footer af-monthly-footer-classic">
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@totalAssignmentsChart</div>
+                                <div class="summary-stat-label af-chart-stat-label">Total</div>
+                            </div>
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@MonthlyAssignmentsAverage.ToString("0.0")</div>
+                                <div class="summary-stat-label af-chart-stat-label">Moy. mensuelle</div>
+                            </div>
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@growthAssignment%</div>
+                                <div class="summary-stat-label af-chart-stat-label">Croissance</div>
+                            </div>
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@((PeakMonth?.Month) ?? "—")</div>
+                                <div class="summary-stat-label af-chart-stat-label">Pic · @((PeakMonth?.Count) ?? 0)</div>
+                            </div>
+                            <div class="summary-stat af-chart-stat">
+                                <div class="summary-stat-value af-chart-stat-value">@((LowestMonth?.Month) ?? "—")</div>
+                                <div class="summary-stat-label af-chart-stat-label">Minimum · @((LowestMonth?.Count) ?? 0)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card-lg">
+                    <div class="kpi-title">Actions rapides</div>
+                    <RadzenRow Gap="1rem" Class="mt-3">
+                        <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                            <a href="/delivery-order" class="quick-action">
+                                <div class="quick-action-icon bg-primary-light">
+                                    <RadzenIcon Icon="add_shopping_cart" />
+                                </div>
+                                <div class="quick-action-title">Ajouter un bon de livraison</div>
+                            </a>
+                        </RadzenColumn>
+                        @if (userRole == "Purchasing")
+                        {
+                            <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                                <a href="/pending-deliveries" class="quick-action">
+                                    <div class="quick-action-icon bg-success-light">
+                                        <RadzenIcon Icon="local_shipping" />
+                                    </div>
+                                    <div class="quick-action-title">Livraisons en attente</div>
+                                </a>
+                            </RadzenColumn>
+                        }
+                        else
+                        {
+                            <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                                <a href="/assignments-interface" class="quick-action">
+                                    <div class="quick-action-icon bg-success-light">
+                                        <RadzenIcon Icon="assignment" />
+                                    </div>
+                                    <div class="quick-action-title">Gérer les affectations</div>
+                                </a>
+                            </RadzenColumn>
+                        }
+
+                        <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                            <a href="/materials-view-interface" class="quick-action">
+                                <div class="quick-action-icon bg-warning-light">
+                                    <RadzenIcon Icon="build" />
+                                </div>
+                                <div class="quick-action-title">Voir les matériels</div>
+                            </a>
+                        </RadzenColumn>
+                        @if (userRole == "Admin")
+                        {
+                            <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                                <a href="/infra-interface" class="quick-action">
+                                    <div class="quick-action-icon bg-info-light">
+                                        <RadzenIcon Icon="memory" />
+                                    </div>
+                                    <div class="quick-action-title">Infrastructure</div>
+                                </a>
+                            </RadzenColumn>
+                        }
+                        else
+                        {
+                            <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                                <a href="/purchase-page" class="quick-action">
+                                    <div class="quick-action-icon bg-info-light">
+                                        <RadzenIcon Icon="shopping_cart" />
+                                    </div>
+                                    <div class="quick-action-title">Demandes d’achat</div>
+                                </a>
+                            </RadzenColumn>
+                        }
+
+                    </RadzenRow>
+                </div>
+
+                <div class="kpi-card kpi-card-md">
+                    <div class="kpi-title">Activité récente</div>
+                    <div style="max-height: 350px; overflow-y: auto;">
+                        @foreach (var activity in recentActivity)
+                        {
+                            if (activity.AnyData is ITStockM.Models.ITStockManagment.Assignment assm)
+                            {
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-success-light">
+                                        <RadzenIcon Icon="assignment_turned_in" />
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Nouvelle affectation</div>
+                                        <div class="activity-description">
+                                            @((assm.Employee?.FullName ?? "Inconnu"))
+                                            a affecté @assignmentText(assm)
+                                            à @((assm.AssignedEmployee?.FullName ?? "Inconnu"))
+                                        </div>
+                                        <div class="activity-time">
+                                            @if (activity.Date.Date == DateTime.Today.Date)
+                                            {
+                                                <span>Aujourd’hui à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else if (activity.Date.Date == DateTime.Today.AddDays(-1).Date)
+                                            {
+                                                <span>Hier à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else
+                                            {
+                                                @activity.Date.ToString("d MMM yyyy HH:mm", FrCulture)
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (activity.AnyData is ITStockM.Models.ITStockManagment.DeliveryOrder delOrd)
+                            {
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-primary-light">
+                                        <RadzenIcon Icon="inventory_2" />
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Inventaire mis à jour</div>
+                                        <div class="activity-description">@deliveryOrderToText(delOrd) ajouté(s) à l’inventaire</div>
+                                        <div class="activity-time">
+                                            @if (activity.Date.Date == DateTime.Today.Date)
+                                            {
+                                                <span>Aujourd’hui à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else if (activity.Date.Date == DateTime.Today.AddDays(-1).Date)
+                                            {
+                                                <span>Hier à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else
+                                            {
+                                                @activity.Date.ToString("d MMM yyyy HH:mm", FrCulture)
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (activity.AnyData is ITStockM.Models.ITStockManagment.Request req)
+                            {
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-info-light">
+                                        <RadzenIcon Icon="shopping_cart" />
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Demande d’achat approuvée</div>
+                                        <div class="activity-description">Demande « @req.Title » approuvée</div>
+                                        <div class="activity-time">
+                                            @if (activity.Date.Date == DateTime.Today.Date)
+                                            {
+                                                <span>Aujourd’hui à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else if (activity.Date.Date == DateTime.Today.AddDays(-1).Date)
+                                            {
+                                                <span>Hier à @activity.Date.ToString("HH:mm", FrCulture)</span>
+                                            }
+                                            else
+                                            {
+                                                @activity.Date.ToString("d MMM yyyy HH:mm", FrCulture)
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card-md">
+                    <div class="kpi-title">Articles en stock faible</div>
+                    <div style="max-height: 350px; overflow-y: auto;">
+                        @foreach (var mat in materielsList)
+                        {
+                            if (mat.Qte < 6)
+                            {
+                                <div class="inventory-status">
+                                    <div class="inventory-status-icon bg-danger-light">
+                                        <RadzenIcon Icon="warning" />
+                                    </div>
+                                    <div class="inventory-status-content">
+                                        <div class="inventory-status-title">@mat.MatName</div>
+                                        <div class="inventory-status-subtitle">@FrCategory(mat.Type)</div>
+                                        <div class="af-stock-bar-track">
+                                            <div class="af-stock-bar-fill @(mat.Qte <= 2 ? "critical" : mat.Qte <= 7 ? "warning" : "ok")"
+                                                 style="width: @(Math.Min(100, (mat.Qte * 10)))%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="inventory-status-value">
+                                        <span class="badge badge-danger">@mat.Qte restant(s)</span>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="inventory-status">
+                                    <div class="inventory-status-icon bg-warning-light">
+                                        <RadzenIcon Icon="warning" />
+                                    </div>
+                                    <div class="inventory-status-content">
+                                        <div class="inventory-status-title">@mat.MatName</div>
+                                        <div class="inventory-status-subtitle">@FrCategory(mat.Type)</div>
+                                        <div class="af-stock-bar-track">
+                                            <div class="af-stock-bar-fill @(mat.Qte <= 2 ? "critical" : mat.Qte <= 7 ? "warning" : "ok")"
+                                                 style="width: @(Math.Min(100, (mat.Qte * 10)))%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="inventory-status-value">
+                                        <span class="badge badge-warning">@mat.Qte restant(s)</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-card-lg">
+                    <div class="kpi-title">Demandes récentes</div>
+                    <RadzenDataGrid Data="@topRequests" TItem="ITStockM.Models.ITStockManagment.Request">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Request" Property="Title" Title="Titre" />
+                            <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Request" Property="MaterialType" Title="Type" />
+                            <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Request" Property="Employee.FullName" Title="Demandé par" />
+                            <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Request" Property="Date" Title="Date" FormatString="{0:d}" />
+                            <RadzenDataGridColumn TItem="ITStockM.Models.ITStockManagment.Request" Property="Status" Title="Statut">
+                                <Template Context="data">
+                                    <span class="badge @GetStatusBadgeClass(data.Status)">@StatusFr(data.Status)</span>
+                                </Template>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+                </div>
+            </div>
+
+            @*      <RadzenButton Click="sendEmail">Send email</RadzenButton>
+                    <RadzenButton Disabled Click="@AddUserFromAd">Click to add Users</RadzenButton>
+                 *@
+        </RadzenCard>
+    </Authorized>
+    <NotAuthorized>
+        <RadzenCard class="rz-m-4 rz-p-4" Style="max-width: 560px;">
+            <RadzenText Text="Impossible d’afficher le tableau de bord pour ce compte." TextStyle="TextStyle.H6" class="rz-mb-2" />
+            <RadzenText Text="Reconnectez-vous ou contactez un administrateur. Si le problème vient du libellé de poste, ajoutez-le dans appsettings → EmployeePostRoleMap." TextStyle="TextStyle.Body2" class="rz-color-secondary rz-mb-3" />
+            <RadzenLink Path="/login" Text="Se reconnecter" />
+        </RadzenCard>
+    </NotAuthorized>
+</AuthorizeView>

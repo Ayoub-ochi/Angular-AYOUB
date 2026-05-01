@@ -1,0 +1,763 @@
+<style>
+    :root {
+        --asteel-blue: #16213a;
+        --asteel-red: #cf1f3a;
+        --sidebar-bg: #16213a;
+        --sidebar-bg-soft: #1d2a46;
+        --sidebar-hover: rgba(130, 162, 220, 0.13);
+        --sidebar-active: linear-gradient(135deg, rgba(207, 31, 58, 0.34), rgba(207, 31, 58, 0.08));
+        --sidebar-text: #e8eeff;
+        --sidebar-muted: #86a0cd;
+        --sidebar-border: rgba(136, 162, 211, 0.25);
+        --header-bg: var(--rz-body-background-color);
+        --header-border: var(--rz-border-300);
+    }
+
+    ::deep .rz-header {
+        background-color: var(--header-bg);
+        border-bottom: 1px solid var(--header-border);
+        padding: 0.75rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        overflow: visible;
+    }
+
+    ::deep .rz-header .rz-row,
+    ::deep .rz-header .rz-stack {
+        overflow: visible;
+    }
+
+    ::deep .rz-sidebar {
+        position: relative;
+        background:
+            radial-gradient(130% 60% at 45% -25%, rgba(96, 124, 191, 0.22), transparent 58%),
+            radial-gradient(95% 40% at 120% 120%, rgba(207, 31, 58, 0.13), transparent 60%),
+            linear-gradient(180deg, rgb(1, 21, 68) 0%, var(--sidebar-bg) 44%, #0b1428 100%);
+        color: var(--sidebar-text);
+        border-right: 1px solid var(--sidebar-border);
+        box-shadow: 14px 0 36px rgba(3, 8, 20, 0.55);
+        transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(185, 205, 242, 0.34) transparent;
+    }
+
+    ::deep .rz-sidebar::before {
+        content: "";
+        position: absolute;
+        top: -25%;
+        right: -38%;
+        width: 85%;
+        height: 45%;
+        background: radial-gradient(circle, rgba(207, 31, 58, 0.2) 0%, rgba(207, 31, 58, 0) 72%);
+        filter: blur(2px);
+        pointer-events: none;
+        animation: af-orb-drift 16s ease-in-out infinite;
+    }
+
+    ::deep .rz-sidebar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.02), transparent 45%, rgba(255, 255, 255, 0.01));
+        pointer-events: none;
+        animation: af-surface-drift 18s ease-in-out infinite;
+    }
+
+    ::deep .rz-sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::deep .rz-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::deep .rz-sidebar::-webkit-scrollbar-thumb {
+        background-color: rgba(185, 205, 242, 0.28);
+        border-radius: 12px;
+    }
+
+    .logo-container {
+        position: relative;
+        padding: 1.4rem 1.25rem 1.2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(160, 185, 235, 0.16);
+    }
+
+    .logo-container::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(80% 70% at 30% 10%, rgba(61, 94, 165, 0.3), transparent 60%),
+            linear-gradient(140deg, rgba(18, 40, 74, 0.38), rgba(215, 54, 77, 0.12));
+        z-index: 0;
+        animation: pulse-bg 8s ease-in-out infinite alternate;
+    }
+
+    .logo-container::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 12%;
+        width: 76%;
+        height: 1px;
+        background: linear-gradient(to right, transparent, rgba(143, 167, 207, 0.55), transparent);
+    }
+
+    @@keyframes pulse-bg {
+        0% { opacity: 0.55; }
+        100% { opacity: 0.88; }
+    }
+
+    .logo-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .logo-image {
+        margin-top: -1rem;
+        width: 200px;
+        height: auto;
+        margin-bottom: 0.75rem;
+        filter: drop-shadow(0 6px 14px rgba(2, 8, 20, 0.38));
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+        animation: af-logo-float 6s ease-in-out infinite;
+    }
+
+    .logo-image:hover {
+        transform: scale(1.06) translateY(-2px);
+        filter: drop-shadow(0 10px 20px rgba(2, 8, 20, 0.45));
+    }
+
+    .app-title {
+        color: var(--sidebar-text);
+        font-weight: 650;
+        font-size: 1.2rem;
+        letter-spacing: 0.8px;
+        margin: 0;
+    }
+
+    .title-underline {
+        height: 2px;
+        width: 46px;
+        margin-top: 0.5rem;
+        background: linear-gradient(to right, rgba(143, 167, 207, 0.75), var(--asteel-red));
+        border-radius: 2px;
+    }
+
+    ::deep .rz-panel-menu {
+        background-color: transparent;
+        padding: 0.9rem 0;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item {
+        margin: 0.22rem 0.65rem;
+        border-radius: 11px;
+        transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        position: relative;
+        overflow: visible;
+        animation: af-menu-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item:nth-child(2n) { animation-delay: 35ms; }
+    ::deep .rz-panel-menu .rz-navigation-item:nth-child(3n) { animation-delay: 75ms; }
+    ::deep .rz-panel-menu .rz-navigation-item:nth-child(4n) { animation-delay: 110ms; }
+
+    ::deep .rz-panel-menu .rz-navigation-item-wrapper {
+        padding: 0;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-link {
+        color: var(--sidebar-muted);
+        padding: 0.66rem 0.92rem;
+        transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        border: 1px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-link::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.1) 48%, transparent 75%);
+        transform: translateX(-130%);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-link:hover {
+        background: var(--sidebar-hover);
+        transform: translateX(5px);
+        border-color: rgba(160, 185, 235, 0.18);
+        box-shadow: inset 0 0 0 1px rgba(130, 162, 220, 0.12), 0 6px 14px rgba(8, 18, 36, 0.3);
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-link:hover::before {
+        transform: translateX(130%);
+        opacity: 1;
+        transition: transform 0.9s ease, opacity 0.3s ease;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-icon {
+        color: #7f98c4;
+        margin-right: 0.75rem;
+        font-size: 1.2rem;
+        transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(14, 24, 45, 0.6);
+        border: 1px solid rgba(160, 185, 235, 0.16);
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-link:hover .rz-navigation-item-icon {
+        color: #e3edff;
+        background: rgba(95, 128, 196, 0.26);
+        border-color: rgba(160, 185, 235, 0.3);
+        transform: scale(1.06) rotate(-2deg);
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item-text {
+        font-weight: 540;
+        font-size: 0.92rem;
+        transition: all 0.23s ease;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item.rz-state-active::before {
+        content: '';
+        position: absolute;
+        left: -0.55rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 62%;
+        background: #c0001a;
+        border-radius: 0 3px 3px 0;
+        box-shadow: 0 0 16px rgba(207, 31, 58, 0.62), 0 0 26px rgba(207, 31, 58, 0.35);
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item.rz-state-active .rz-navigation-item-link {
+        background: var(--sidebar-active);
+        border-color: rgba(207, 31, 58, 0.45);
+        box-shadow: inset 0 0 0 1px rgba(207, 31, 58, 0.16), 0 8px 16px rgba(6, 14, 30, 0.35);
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item.rz-state-active .rz-navigation-item-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(112deg, transparent 22%, rgba(255, 226, 231, 0.3) 50%, transparent 78%);
+        transform: translateX(-120%);
+        animation: af-active-sweep 2.4s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item.rz-state-active .rz-navigation-item-icon {
+        background: rgba(207, 31, 58, 0.26);
+        color: #ffd1d9;
+        border-color: rgba(207, 31, 58, 0.6);
+        animation: af-icon-pulse 2s ease-in-out infinite;
+    }
+
+    ::deep .rz-panel-menu .rz-navigation-item.rz-state-active .rz-navigation-item-text {
+        color: #ffe2e7;
+        font-weight: 620;
+        text-shadow: 0 0 10px rgba(207, 31, 58, 0.25);
+    }
+
+    .menu-category {
+        font-size: 0.67rem;
+        text-transform: uppercase;
+        letter-spacing: 1.7px;
+        color: #6f89b5;
+        font-weight: 700;
+        margin: 1.5rem 0.75rem 0.5rem 1.08rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .menu-category::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        background: linear-gradient(135deg, #8fa7cf, var(--asteel-red));
+        border-radius: 50%;
+        margin-right: 0.45rem;
+    }
+
+    ::deep hr {
+        border: none;
+        height: 1px;
+        background: linear-gradient(to right, transparent, rgba(143, 167, 207, 0.35), transparent);
+        margin: 1.5rem 1rem;
+    }
+
+    ::deep .footer-container {
+        padding: 1.4rem 1rem;
+        text-align: center;
+        background: linear-gradient(180deg, rgba(10, 20, 40, 0.15), rgba(8, 15, 32, 0.45));
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    ::deep .rz-sidebar-toggle {
+        background-color: rgba(18, 40, 74, 0.2);
+        color: var(--sidebar-text);
+        border-radius: 10px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(160, 185, 235, 0.24);
+    }
+
+    ::deep .rz-sidebar-toggle:hover {
+        background-color: rgba(82, 113, 179, 0.24);
+        transform: scale(1.04);
+    }
+
+    .addd-material-btn {
+        border-radius: 10px;
+    }
+
+    .addd-material-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(14, 31, 60, 0.24);
+        border-radius: 10px;
+    }
+
+    .af-theme-toggle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        user-select: none;
+        padding: 3px 6px;
+        border-radius: 20px;
+        transition: all 0.20s;
+    }
+
+    .af-theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .af-theme-toggle:active .af-toggle-track {
+        transform: scale(0.97);
+    }
+
+    .af-toggle-track {
+        width: 44px;
+        height: 24px;
+        border-radius: 20px;
+        position: relative;
+        flex-shrink: 0;
+        transition: all 0.20s;
+        padding: 3px;
+    }
+
+    /* Dark mode track: glass navy */
+    .af-toggle-night {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    /* Light mode track: warmer glass */
+    .af-toggle-day {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .af-toggle-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #c0001a;
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.20s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.20s ease;
+        box-shadow: 0 2px 6px rgba(192, 0, 26, 0.45);
+        will-change: transform;
+    }
+
+    .af-toggle-day .af-toggle-thumb   { transform: translateX(20px); }
+    .af-toggle-night .af-toggle-thumb { transform: translateX(0); }
+
+    .af-toggle-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.60);
+        min-width: 32px;
+        transition: color 0.20s ease;
+    }
+
+    .user-profile-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.65rem;
+        border-radius: 10px;
+        background: var(--af-input-bg, rgba(255,255,255,0.6));
+        border: 1px solid var(--af-input-border, rgba(255,255,255,0.75));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .user-profile-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #e0001e, #800010);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.4px;
+        flex-shrink: 0;
+    }
+
+    .user-profile-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+    }
+
+    .user-profile-greeting {
+        font-size: 9px;
+        color: var(--af-text-muted, #90a8c0);
+        white-space: nowrap;
+    }
+
+    .user-profile-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--af-text-primary, #1e3050);
+        max-width: 190px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-profile-role {
+        font-size: 9px;
+        color: var(--af-text-secondary, #5a7898);
+        white-space: nowrap;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 0.5rem;
+        margin-left: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 11px;
+        transition: all 0.2s ease;
+    }
+
+    .badge-danger {
+        background: rgba(215, 54, 77, 0.78);
+        color: white;
+        box-shadow: 0 2px 8px rgba(215, 54, 77, 0.4);
+        animation: pulse 1.5s infinite;
+    }
+
+    /* Keep Radzen default selection animation and show critical count */
+    ::deep .history-bl-item.has-critical .rz-navigation-item-text::after {
+        content: var(--history-critical-count);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 0.5rem;
+        margin-left: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 11px;
+        color: #fff;
+        background: rgba(215, 54, 77, 0.78);
+        box-shadow: 0 2px 8px rgba(215, 54, 77, 0.4);
+        animation: pulse 1.5s infinite;
+    }
+
+    @@keyframes af-orb-drift {
+        0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.65; }
+        50% { transform: translateY(8%) translateX(-6%) scale(1.05); opacity: 0.95; }
+        100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.65; }
+    }
+
+    @@keyframes af-logo-float {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+        100% { transform: translateY(0); }
+    }
+
+    @@keyframes af-surface-drift {
+        0% { transform: translateX(0) translateY(0); opacity: 0.55; }
+        50% { transform: translateX(-1.3%) translateY(1.1%); opacity: 0.85; }
+        100% { transform: translateX(0) translateY(0); opacity: 0.55; }
+    }
+
+    @@keyframes af-menu-reveal {
+        from { opacity: 0; transform: translateX(-10px) scale(0.98); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @@keyframes af-active-sweep {
+        0%, 18% { transform: translateX(-120%); opacity: 0; }
+        35% { opacity: 1; }
+        60% { transform: translateX(120%); opacity: 0.75; }
+        100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    @@keyframes af-icon-pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(207, 31, 58, 0); }
+        50% { transform: scale(1.07); box-shadow: 0 0 16px rgba(207, 31, 58, 0.38); }
+    }
+
+    @@keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(215, 54, 77, 0.55); }
+        70% { box-shadow: 0 0 0 7px rgba(215, 54, 77, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(215, 54, 77, 0); }
+    }
+
+    /* High-visibility animation overrides */
+    .rz-sidebar {
+        background-size: 120% 120%, 120% 120%, 100% 100% !important;
+        animation: af-sidebar-wave 7s ease-in-out infinite !important;
+    }
+
+    .rz-sidebar .rz-navigation-item:hover .rz-navigation-item-link {
+        transform: translate3d(6px, 0, 0) scale(1.01) !important;
+    }
+
+    .rz-sidebar .rz-navigation-item.rz-state-active .rz-navigation-item-link {
+        animation: af-active-breath 3.2s ease-in-out infinite !important;
+    }
+
+    .rz-sidebar .rz-navigation-item.rz-state-active .rz-navigation-item-icon {
+        animation: none !important;
+    }
+
+    @@keyframes af-sidebar-wave {
+        0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%; }
+        50% { background-position: 8% -6%, 92% 106%, 50% 50%; }
+    }
+
+    @@keyframes af-active-breath {
+        0%, 100% {
+            box-shadow: inset 0 0 0 1px rgba(207, 31, 58, 0.16), 0 8px 16px rgba(6, 14, 30, 0.35);
+        }
+        50% {
+            box-shadow: inset 0 0 0 1px rgba(207, 31, 58, 0.35), 0 12px 24px rgba(6, 14, 30, 0.46), 0 0 18px rgba(207, 31, 58, 0.28);
+        }
+    }
+</style>
+
+<RadzenHeader>
+    <RadzenRow JustifyContent="JustifyContent.Start" AlignItems="AlignItems.Center" Gap="0">
+        <RadzenColumn Size="7">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem" class="rz-px-2">
+                <RadzenSidebarToggle Click="@SidebarToggleClick"></RadzenSidebarToggle>
+                <SmartSearch />
+            </RadzenStack>
+        </RadzenColumn>
+        <RadzenColumn Size="5">
+            <RadzenStack AlignItems="AlignItems.Center" Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="1rem" class="rz-px-2">
+
+                <div class="af-theme-toggle" @onclick="ChangeTheme" title="Basculer mode jour / nuit">
+                    <div class="af-toggle-track @(theme == null || theme == "humanistic" ? "af-toggle-day" : "af-toggle-night")">
+                        <div class="af-toggle-thumb">
+                            @if (theme == null || theme == "humanistic")
+                            {
+                                <span class="rzi" style="font-size:13px;color:#E8B84B;">light_mode</span>
+                            }
+                            else
+                            {
+                                <span class="rzi" style="font-size:13px;color:#1A2D5A;">dark_mode</span>
+                            }
+                        </div>
+                    </div>
+                    <span class="af-toggle-label">@(theme == null || theme == "humanistic" ? "Jour" : "Nuit")</span>
+                </div>
+
+                <div class="user-profile-chip" title="@($"{user} ({userRole})")">
+                    <div class="user-profile-avatar">@UserInitials</div>
+                    <div class="user-profile-text">
+                        <span class="user-profile-greeting">Bonjour</span>
+                        <span class="user-profile-name">@user</span>
+                        <span class="user-profile-role">@userRole</span>
+                    </div>
+                </div>
+
+                <a href="/logout">
+                    <RadzenButton ButtonStyle="ButtonStyle.Light" Icon="logout" Size="ButtonSize.Medium"
+                    Shade="Shade.Lighter" Variant="Variant.Flat" class="addd-material-btn" />
+                </a>
+         
+
+
+            </RadzenStack> 
+        </RadzenColumn>
+    </RadzenRow>
+</RadzenHeader>
+
+<RadzenSidebar @bind-Expanded="@sidebarExpanded" style="z-index: 2">
+    <div class="logo-container">
+        <div class="logo-content">
+            <img src="images/logoAsteel.png" class="logo-image" alt="AsteelFlash logo" />
+            <h1 class="app-title">Inventaire IT</h1>
+            <div class="title-underline"></div>
+        </div>
+    </div>
+
+    <RadzenPanelMenu>
+        <!-- Section Vue d'ensemble -->
+        <AuthorizeView Roles="SuperAdmin, Admin, Purchasing">
+            <Authorized>
+                <div class="menu-category">Vue d'ensemble</div>
+                <RadzenPanelMenuItem Text="Tableau de bord" Icon="dashboard" Path="" />
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- Section Inventaire -->
+        <div class="menu-category">Inventaire</div>
+
+        <AuthorizeView Roles="SuperAdmin, Admin, Purchasing">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Vue des materiels" Icon="inventory_2" Path="/materials-view-interface" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, PDR">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Vue des materiels (PDR)" Icon="inventory_2" Path="/materials-view-interface-pdr" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, Admin">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Affectations des materiels" Icon="assignment" Path="assignments-interface" />
+                <RadzenPanelMenuItem Text="Infrastructure" Icon="memory" Path="/infra-interface" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="menu-category">Administration</div>
+                <RadzenPanelMenuItem Text="Affectations" Icon="assignment_turned_in" Path="/assignments-super-admin" />
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- Section Achats -->
+        <AuthorizeView Roles="SuperAdmin , Purchasing, PDR">
+            <Authorized>
+                <div class="menu-category">Achats</div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin,  Purchasing">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Demandes d'achat" Icon="shopping_cart" Path="/purchase-page" />
+                <RadzenPanelMenuItem Text="Demandes" Icon="description" Path="/requests-super-admin" />
+                <RadzenPanelMenuItem Text="Offres" Icon="local_offer" Path="/offers-super-admin" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, PDR">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Fournisseurs" Icon="storefront" Path="suppliers" />
+                <RadzenPanelMenuItem Text="Ajouter des bons de livraison" Icon="add_circle" Path="delivery-order" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, PDR">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Livraisons en attente" Icon="local_shipping" Path="/pending-deliveries" />
+                <RadzenPanelMenuItem Text="Bons de livraison" Icon="receipt_long" Path="/delivery-orders-super-admin" />
+
+                <RadzenPanelMenuItem Text="Historique B.L"
+                                     Icon="history"
+                                     Path="/delivery-order-history"
+                                     Class='@($"history-bl-item {(orderNumbersNF > 0 ? "has-critical" : string.Empty)}")'
+                                     Style='@($"--history-critical-count:\"{orderNumbersNF}\";")' />
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- Section Archives -->
+        <AuthorizeView Roles="SuperAdmin, Admin, Purchasing">
+            <Authorized>
+                <div class="menu-category">Archives</div>
+                
+                <RadzenPanelMenuItem Text="Demandes archivees" Icon="archive" Path="/archived-requests-page" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, Admin">
+            <Authorized>
+                <RadzenPanelMenuItem Text="Affectations archivees" Icon="archive" Path="/assignments-archive" />
+            </Authorized>
+        </AuthorizeView>
+        <AuthorizeView Roles="SuperAdmin">
+            <Authorized>
+                <div class="menu-category">Administration</div>
+                <RadzenPanelMenuItem Text="Matériels" Icon="category" Path="/materiels-super-admin" />
+                <RadzenPanelMenuItem Text="Affectations" Icon="assignment_turned_in" Path="/assignments-super-admin" />
+                <RadzenPanelMenuItem Text="Materiels d'affectation" Icon="assignment_late" Path="/assignment-materiels-super-admin" />
+                <RadzenPanelMenuItem Text="Bons de livraison" Icon="receipt_long" Path="/delivery-orders-super-admin" />
+                <RadzenPanelMenuItem Text="Materiels des B.L" Icon="receipt" Path="/delivery-order-materiels-super-admin" />
+                <RadzenPanelMenuItem Text="Demandes" Icon="description" Path="/requests-super-admin" />
+                <RadzenPanelMenuItem Text="Employes" Icon="people" Path="/employees-super-admin" />
+                <RadzenPanelMenuItem Text="Offres" Icon="local_offer" Path="/offers-super-admin" />
+                <RadzenPanelMenuItem Text="Projets" Icon="Work" Path="/projects-super-admin" />
+                <RadzenPanelMenuItem Text="Fournisseurs" Icon="store" Path="/suppliers-super-admin" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="SuperAdmin, Admin, Purchasing, PDR">
+            <Authorized>
+                <div class="menu-category">Aide</div>
+                <div class="rz-navigation-item" style="margin:0.2rem 0.75rem">
+                    <a class="rz-navigation-item-link af-tutorial-relaunch"
+                       @onclick="RelaunchTutorial" @onclick:preventDefault="true"
+                       style="cursor:pointer">
+                        <i class="notranslate rzi rz-navigation-item-icon">help_outline</i>
+                        <span class="rz-navigation-item-text">Relancer le tutoriel</span>
+                    </a>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+    </RadzenPanelMenu>
+    
+    <div class="footer-container" style="margin-top:35px;">
+        <RadzenText Text="Inventaire IT AsteelFlash v1.0.0" TextStyle="Radzen.Blazor.TextStyle.Caption" TagName="Radzen.Blazor.TagName.P" TextAlign="Radzen.TextAlign.Center" Style="color:white;" />
+        <RadzenText Text="Copyright Ⓒ Hassen Mechergui & Ayoub Ochi" TextStyle="Radzen.Blazor.TextStyle.Caption" class="rz-mb-0" TagName="Radzen.Blazor.TagName.P" TextAlign="Radzen.TextAlign.Center" Style="color:white;" />
+    </div>
+</RadzenSidebar>
+
+
+

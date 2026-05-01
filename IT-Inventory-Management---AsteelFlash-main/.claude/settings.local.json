@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME\" -C)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT * FROM Employee WHERE FullName LIKE '%John%' OR FullName LIKE '%Doe%' OR FullName LIKE '%john%'\" -C)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME\" -C)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"UPDATE dbo.Employee SET FullName = 'Yassine Mechergui', Email = 'hassen.mp4@gmail.com' WHERE Id = 3\" -C)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT Id, FullName, Email FROM dbo.Employee WHERE Id = 3\" -C)",
+      "Bash(sqlcmd -S 'localhost\\\\SQLEXPRESS01' -d ITStockM -Q ' *)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT Id, FullName, Email, Post, Service FROM dbo.Employee ORDER BY Id\" -C -W)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT Id, FullName, Post FROM dbo.Employee ORDER BY Id\" -C -W)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT Id, FullName, Email, Post, Service, PhoneNumber FROM dbo.Employee ORDER BY Id\" -C -W)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS01\" -d ITStockM -Q \"SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Supplier' AND COLUMN_NAME = 'SupplierName'\" -C -W)"
+    ]
+  }
+}

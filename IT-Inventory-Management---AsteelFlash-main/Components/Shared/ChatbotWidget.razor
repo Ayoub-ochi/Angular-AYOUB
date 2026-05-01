@@ -1,0 +1,528 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using Microsoft.AspNetCore.Components
+@using ITStockM.Models.ITStockManagment
+@using ITStockM.Services.InventoryIntelligence
+@inject IJSRuntime JS
+@inject ITStockManagmentService ITStockManagmentService
+@inject InventoryIntelligenceDataService IntelligenceData
+@inject NavigationManager NavigationManager
+@inject IHttpClientFactory HttpClientFactory
+@inject ProtectedLocalStorage LocalStorage
+@inject IConfiguration Configuration
+
+<div class="af-chat-fab-wrap">
+    <button class="af-chat-fab"
+            id="afChatFab"
+            @onclick="TogglePanel"
+            title="Assistant IA"
+            style="position:relative;">
+        <img src="images/Chatbot_logo_final.png"
+             alt="Assistant IA"
+             style="width:60px;
+                    height:60px;
+                    border-radius:50%;
+                    object-fit:cover;
+                    display:block;
+                    pointer-events:none;
+                    opacity:@(isPanelOpen ? "0.35" : "1");
+                    transition:opacity 0.2s ease;"
+             draggable="false" />
+
+        @if (isPanelOpen)
+        {
+            <span style="position:absolute;
+                         inset:0;
+                         display:flex;
+                         align-items:center;
+                         justify-content:center;
+                         pointer-events:none;">
+                <span class="rzi" style="font-size:20px;color:white;">close</span>
+            </span>
+        }
+
+        @if (unreadCount > 0 && !isPanelOpen)
+        {
+            <span class="af-chat-unread">@(unreadCount > 9 ? "9+" : unreadCount.ToString())</span>
+        }
+    </button>
+
+    @if (isPanelOpen)
+    {
+        <div class="af-chat-panel">
+            <div class="af-chat-header">
+                <img src="images/Chatbot_logo_final.png"
+                     alt="AI"
+                     style="width:36px;
+                            height:36px;
+                            border-radius:50%;
+                            object-fit:cover;
+                            flex-shrink:0;
+                            border:1.5px solid rgba(255,255,255,0.2);
+                            display:block;" />
+                <div style="flex:1;min-width:0;">
+                    <div class="af-chat-title">Assistant IA</div>
+                    <div class="af-chat-subtitle">Intelligence Inventaire</div>
+                </div>
+                <button class="af-chat-close" @onclick="TogglePanel" title="Fermer">
+                    <span class="rzi" style="font-size:16px">close</span>
+                </button>
+            </div>
+
+            <div class="af-chat-messages" id="afChatMessages">
+                @foreach (var msg in messages)
+                {
+                    <div class="af-msg-row @(msg.IsUser ? "af-msg-user" : "af-msg-ai")">
+                        <div class="af-msg-bubble @(msg.IsUser ? "af-bubble-user" : "af-bubble-ai")">
+                            @msg.Text
+                        </div>
+                        <div class="af-msg-time">@msg.Time.ToString("HH:mm")</div>
+                    </div>
+                }
+                @if (isTyping)
+                {
+                    <div class="af-msg-row af-msg-ai">
+                        <div class="af-bubble-ai af-typing">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="af-chat-suggestions">
+                @foreach (var s in suggestions)
+                {
+                    var captured = s;
+                    <button type="button" class="af-suggestion-chip" @onclick="@(() => SendSuggestion(captured))">@s</button>
+                }
+            </div>
+
+            <div class="af-chat-input-row">
+                <input type="text" class="af-chat-input" placeholder="Posez votre question sur l'inventaire..."
+                       value="@inputText"
+                       @oninput="@(e => inputText = e.Value?.ToString() ?? "")"
+                       @onkeydown="HandleKeyDown" />
+                <button type="button" class="af-chat-send" @onclick="SendMessage" disabled="@(string.IsNullOrWhiteSpace(inputText) || isTyping)">
+                    <span class="rzi" style="font-size:18px;color:white">send</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isPanelOpen = false;
+    private int unreadCount = 0;
+    private bool isTyping = false;
+    private string inputText = "";
+    private List<ChatMessage> messages = new();
+    private string userRole = "Utilisateur";
+
+    private List<string> suggestions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var session = await LocalStorage.GetAsync<UserSession>("UserSession");
+            userRole = session.Value?.Role ?? "Utilisateur";
+        }
+        catch { }
+
+        ApplyRoleSuggestions();
+
+        messages.Add(new ChatMessage
+        {
+            Text = RoleWelcomeMessage(),
+            IsUser = false,
+            Time = DateTime.Now
+        });
+    }
+
+    private void ApplyRoleSuggestions()
+    {
+        var r = userRole ?? "";
+        if (r.Contains("Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            suggestions = new List<string>
+            {
+                "Donne-moi un resume KPI et anomalies",
+                "Pourquoi le stock a-t-il baisse recemment ?",
+                "Generer un rapport PDF d'intelligence stock",
+                "Quels materiels sont les plus affectes ?",
+                "Comment utiliser l'application pas a pas ?"
+            };
+        }
+        else if (r.Contains("Buyer", StringComparison.OrdinalIgnoreCase)
+                 || r.Contains("Purchase", StringComparison.OrdinalIgnoreCase))
+        {
+            suggestions = new List<string>
+            {
+                "Combien de fournisseurs et d'offres avons-nous ?",
+                "Demandes creees ce mois-ci",
+                "Generer un rapport PDF achats / stock",
+                "Quels articles sont en stock faible ?",
+                "Comment creer une demande pas a pas ?"
+            };
+        }
+        else if (r.Contains("IT", StringComparison.OrdinalIgnoreCase))
+        {
+            suggestions = new List<string>
+            {
+                "Afficher les demandes en attente",
+                "Nombre d'affectations",
+                "Materiels les plus utilises (affectations)",
+                "Generer un rapport PDF de stock",
+                "Comment gerer les materiels pas a pas ?"
+            };
+        }
+        else
+        {
+            suggestions = new List<string>
+            {
+                "Quels articles sont en stock faible ?",
+                "Quantite totale en inventaire",
+                "Demandes creees ce mois-ci",
+                "Generer un rapport PDF d'intelligence",
+                "Comment utiliser Inventaire IT pas a pas ?"
+            };
+        }
+    }
+
+    private string RoleWelcomeMessage()
+    {
+        if (userRole.Contains("Admin", StringComparison.OrdinalIgnoreCase))
+            return "Bonjour ! Je peux repondre a vos questions sur Inventaire IT de facon claire et conviviale, avec des guides pas a pas pour chaque section. Je peux aussi resumer les KPI, les tendances et les alertes de stock. Que voulez-vous faire ?";
+        if (userRole.Contains("Buyer", StringComparison.OrdinalIgnoreCase) || userRole.Contains("Purchase", StringComparison.OrdinalIgnoreCase))
+            return "Bonjour ! Je peux vous aider sur les fournisseurs, offres, demandes, livraisons et risques de stock, et je peux vous guider pas a pas pour chaque tache.";
+        if (userRole.Contains("IT", StringComparison.OrdinalIgnoreCase))
+            return "Bonjour ! Je peux vous aider sur les demandes de materiel, les affectations, la disponibilite du stock et les reparations, avec des instructions pas a pas.";
+        return "Bonjour ! Je suis votre assistant Inventaire IT. Posez-moi vos questions sur l'application, y compris des consignes detaillees et des explications de donnees.";
+    }
+
+    private void TogglePanel()
+    {
+        isPanelOpen = !isPanelOpen;
+        if (isPanelOpen) unreadCount = 0;
+    }
+
+    private async Task SendSuggestion(string text)
+    {
+        inputText = text;
+        await SendMessage();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await SendMessage();
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(inputText)) return;
+        var userMsg = inputText.Trim();
+        inputText = "";
+
+        messages.Add(new ChatMessage { Text = userMsg, IsUser = true, Time = DateTime.Now });
+        isTyping = true;
+        StateHasChanged();
+        await ScrollChatToEnd();
+
+        var reply = await GetAiReply(userMsg);
+
+        isTyping = false;
+        messages.Add(new ChatMessage { Text = reply, IsUser = false, Time = DateTime.Now });
+        if (!isPanelOpen) unreadCount++;
+        StateHasChanged();
+        await ScrollChatToEnd();
+    }
+
+    private Task ScrollChatToEnd()
+        => JS.InvokeVoidAsync("eval", "setTimeout(function(){var el=document.getElementById('afChatMessages');if(el)el.scrollTop=el.scrollHeight;},50)").AsTask();
+
+    private async Task<string> GetAiReply(string userMessage)
+    {
+        var snapshot = await IntelligenceData.BuildSnapshotAsync();
+        var lower = userMessage.ToLowerInvariant();
+
+        if (IsReportIntent(lower))
+        {
+            await OpenIntelligenceReportAsync();
+            return "Ouverture du PDF d'Intelligence Inventaire dans un nouvel onglet (resume executif, KPI, tableaux de stock, graphes de mouvements, analyse IA et recommandations). Si rien ne s'ouvre, autorisez les pop-ups pour ce site.";
+        }
+
+        var systemPrompt = InventoryIntelligenceDataService.FormatForChatSystemPrompt(snapshot, userRole);
+
+        var apiKey = Configuration["Chatbot:ApiKey"]?.Trim() ?? "";
+        var baseUrl = (Configuration["Chatbot:BaseUrl"] ?? "https://api.openai.com/v1").TrimEnd('/');
+        var model = Configuration["Chatbot:Model"] ?? "gpt-4o-mini";
+
+        try
+        {
+            if (string.IsNullOrEmpty(apiKey))
+                return GenerateLocalResponse(userMessage, lower, snapshot);
+
+            var client = HttpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"Bearer {apiKey}");
+
+            var payload = new OpenAiChatPayload
+            {
+                Model = model,
+                MaxTokens = 500,
+                Messages = new[]
+                {
+                    new OpenAiChatMsg { Role = "system", Content = systemPrompt },
+                    new OpenAiChatMsg { Role = "user", Content = userMessage }
+                }
+            };
+            var json = JsonSerializer.Serialize(payload, OpenAiJsonOptions);
+            var response = await client.PostAsync($"{baseUrl}/chat/completions",
+                new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+            if (response.IsSuccessStatusCode)
+            {
+                var responseJson = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(responseJson);
+                return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "Aucune reponse.";
+            }
+        }
+        catch { }
+
+        return GenerateLocalResponse(userMessage, lower, snapshot);
+    }
+
+    private static bool IsReportIntent(string lower)
+    {
+        var mentionsReport = lower.Contains("report") || lower.Contains("pdf") || lower.Contains("export");
+        if (!mentionsReport) return false;
+        return lower.Contains("stock") || lower.Contains("inventory") || lower.Contains("intelligence")
+               || lower.Contains("kpi") || lower.Contains("executive") || lower.Contains("generate")
+               || lower.Contains("download") || lower.Contains("export") || lower.Contains("pdf")
+               || lower.Contains("full report");
+    }
+
+    private async Task OpenIntelligenceReportAsync()
+    {
+        var url = NavigationManager.ToAbsoluteUri("/api/inventory-intelligence/report").AbsoluteUri;
+        await JS.InvokeVoidAsync("open", url, "_blank");
+    }
+
+    private static readonly JsonSerializerOptions OpenAiJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
+    private sealed class OpenAiChatPayload
+    {
+        public string Model { get; set; } = "";
+        public int MaxTokens { get; set; }
+        public OpenAiChatMsg[] Messages { get; set; } = Array.Empty<OpenAiChatMsg>();
+    }
+
+    private sealed class OpenAiChatMsg
+    {
+        public string Role { get; set; } = "";
+        public string Content { get; set; } = "";
+    }
+
+    private static string GenerateLocalResponse(string msg, string lower, InventoryIntelligenceSnapshot s)
+    {
+        if (IsConversationIntent(lower))
+            return BuildHumanLikeConversationalReply(msg, lower);
+
+        if (IsHowToIntent(lower))
+            return BuildStepByStepGuide(lower);
+
+        if (lower.Contains("anomal") || lower.Contains("kpi") || lower.Contains("summary"))
+        {
+            var lines = new List<string>
+            {
+                $"• Stock disponible: {s.Stock.TotalUnits} unites / {s.Stock.DistinctMaterialRecords} references; stock faible (≤{s.LowStockThreshold}) : {s.Stock.LowStockCount}.",
+                $"• Demandes: {s.Requests.ThisMonth} ce mois-ci; non terminees: {s.Requests.PendingOrNotDone}.",
+                $"• Affectations: {s.Assignments.ThisMonth} ce mois-ci.",
+                $"• Flux 30 derniers jours: {s.Last30Days.UnitsReceived} recues vs {s.Last30Days.UnitsAssigned} affectees (net {s.Last30Days.NetFlow:+0;-#;0})."
+            };
+            if (s.Stock.LowStockCount >= 5 && s.Last30Days.NetFlow < 0)
+                lines.Add("• Signal: beaucoup d'articles en stock faible et un flux net negatif — verifiez les seuils de reapprovisionnement.");
+            return string.Join("\n", lines);
+        }
+
+        if ((lower.Contains("why") || lower.Contains("decreas") || lower.Contains("drop")) && (lower.Contains("stock") || lower.Contains("inventory")))
+        {
+            return "L'application ne stocke pas un historique quotidien du stock, donc je ne peux pas donner un solde exact du mois precedent. " +
+                   $"D'apres les mouvements: sur 30 jours, {s.Last30Days.UnitsAssigned} unites affectees vs {s.Last30Days.UnitsReceived} recues (net {s.Last30Days.NetFlow:+0;-#;0}). " +
+                   $"Mois civil precedent: {s.PreviousCalendarMonth.UnitsAssigned} affectees vs {s.PreviousCalendarMonth.UnitsReceived} recues. " +
+                   $"Avec {s.Stock.LowStockCount} references au seuil <= {s.LowStockThreshold}, cela explique une baisse probable. Dites « generer rapport stock » pour le detail PDF.";
+        }
+
+        if (lower.Contains("most") && (lower.Contains("use") || lower.Contains("assigned") || lower.Contains("demand")))
+        {
+            if (s.TopAssignedMaterials.Count == 0)
+                return "Aucune quantite d'affectation enregistree pour le moment.";
+            var top = string.Join(", ", s.TopAssignedMaterials.Take(5).Select(x => $"{x.Name} ({x.Quantity})"));
+            return $"Top des materiels par quantite totale affectee (global): {top}.";
+        }
+
+        if (lower.Contains("this month") && lower.Contains("request"))
+            return $"Demandes creees ce mois civil: {s.Requests.ThisMonth}. Non marquees Terminee: {s.Requests.PendingOrNotDone}. Repartition statuts: {string.Join(", ", s.Requests.ByStatus.OrderByDescending(kv => kv.Value).Take(5).Select(kv => $"{kv.Key} {kv.Value}"))}.";
+
+        if (lower.Contains("supplier"))
+            return $"Il y a {s.SupplierCount} fournisseurs dans le repertoire.";
+
+        if (lower.Contains("project"))
+            return $"Il y a {s.ProjectCount} projets enregistres.";
+
+        if (lower.Contains("offer"))
+            return $"Il y a {s.OfferCount} offres fournisseurs enregistrees. Demandes ouvertes non terminees: {s.Requests.PendingOrNotDone}.";
+
+        if (lower.Contains("assignment"))
+            return $"Affectations: {s.Assignments.Total} au total; {s.Assignments.ThisMonth} ce mois-ci.";
+
+        if (lower.Contains("low") || lower.Contains("critical") || (lower.Contains("stock") && lower.Contains("run")))
+        {
+            var sample = string.Join(", ", s.Stock.LowStockItems.Take(5).Select(i => $"{i.Name} ({i.Total})"));
+            return $"Il y a {s.Stock.LowStockCount} references en stock faible (≤{s.LowStockThreshold} unites). Exemples: {sample}.";
+        }
+
+        if (lower.Contains("total") || lower.Contains("count") || lower.Contains("how many"))
+            return $"Total unites en stock: {s.Stock.TotalUnits} pour {s.Stock.DistinctMaterialRecords} references materiels.";
+
+        if (lower.Contains("request"))
+            return $"Demandes: {s.Requests.Total} au total; {s.Requests.ThisMonth} creees ce mois-ci; {s.Requests.PendingOrNotDone} non marquees Terminee.";
+
+        if (lower.Contains("type") || lower.Contains("category"))
+        {
+            return "Pour la repartition par categorie, utilisez la grille des materiels ou le modele cloud avec une cle API; cette reponse locale se concentre sur les KPI instantanes. "
+                + $"Top materiels affectes: {string.Join(", ", s.TopAssignedMaterials.Take(3).Select(x => x.Name))}.";
+        }
+
+        if (lower.Contains("repair"))
+            return $"{s.Stock.RepairingUnits} unites en reparation; {s.Stock.IrreparableUnits} irreparables.";
+
+        return $"Je couvre le stock ({s.Stock.TotalUnits} unites), les references en stock faible ({s.Stock.LowStockCount}), les demandes, les affectations, les fournisseurs ({s.SupplierCount}) et les projets ({s.ProjectCount}). " +
+               "Je peux aussi vous guider pas a pas. Essayez: « comment ajouter un materiel », « comment creer une demande » ou « comment gerer les offres ».";
+    }
+
+    private static bool IsConversationIntent(string lower)
+    {
+        return lower.Contains("hello")
+               || lower.Contains("hi")
+               || lower.Contains("hey")
+               || lower.Contains("bonjour")
+               || lower.Contains("salut")
+               || lower.Contains("thanks")
+               || lower.Contains("thank you")
+               || lower.Contains("merci")
+               || lower.Contains("good morning")
+               || lower.Contains("good evening")
+               || lower.Contains("how are you")
+               || lower.Contains("comment ca va")
+               || lower.Contains("i'm confused")
+               || lower.Contains("im confused")
+               || lower.Contains("i dont understand")
+               || lower.Contains("i don't understand")
+               || lower.Contains("je suis perdu")
+               || lower.Contains("je ne comprends pas")
+               || lower.Contains("help me")
+               || lower.Contains("can you help")
+               || lower.Contains("aide moi")
+               || lower.Contains("peux-tu m'aider");
+    }
+
+    private static string BuildHumanLikeConversationalReply(string msg, string lower)
+    {
+        if (lower.Contains("thanks") || lower.Contains("thank you") || lower.Contains("merci"))
+            return "Avec plaisir. Je suis la a tout moment : donnez-moi la tache exacte et je vous guide pas a pas.";
+
+        if (lower.Contains("how are you"))
+            return "Je vais tres bien, merci. Je suis pret a vous aider sur Inventaire IT, des reponses rapides aux guides pas a pas.";
+
+        if (lower.Contains("confused") || lower.Contains("don't understand") || lower.Contains("dont understand"))
+            return "Pas de souci. On va simplifier ca ensemble. Dites-moi sur quelle page vous etes et ce que vous voulez faire, et je vous donne des etapes claires.";
+
+        if (lower.Contains("help me") || lower.Contains("can you help"))
+            return "Bien sur, je peux aider. Donnez-moi votre objectif en une phrase (ex: ajouter un materiel, modifier une demande, verifier le stock) et je vous guide clairement.";
+
+        return "Bonjour. Je comprends les messages naturels, vous pouvez donc ecrire normalement. Dites-moi ce que vous voulez faire dans Inventaire IT et je vous guiderai comme un collegue.";
+    }
+
+    private static bool IsHowToIntent(string lower)
+    {
+        return lower.Contains("how to")
+               || lower.Contains("step by step")
+               || lower.Contains("where")
+               || lower.Contains("guide")
+               || lower.Contains("how can i")
+               || lower.Contains("how do i")
+               || lower.Contains("comment")
+               || lower.Contains("etape par etape")
+               || lower.Contains("guide moi");
+    }
+
+    private static string BuildStepByStepGuide(string lower)
+    {
+        if (lower.Contains("material"))
+        {
+            return "Bien sur — voici les etapes pour les materiels :\n" +
+                   "1) Ouvrez `Vue des materiels` dans la barre laterale.\n" +
+                   "2) Utilisez `Ajouter materiel` pour creer un nouvel article.\n" +
+                   "3) Pour modifier, double-cliquez sur la ligne du materiel.\n" +
+                   "4) Pour supprimer, cliquez sur l'icone supprimer dans la colonne action.\n" +
+                   "5) Utilisez les filtres/recherche pour trouver rapidement un article.";
+        }
+
+        if (lower.Contains("request"))
+        {
+            return "Bien sur — etapes pour les demandes :\n" +
+                   "1) Ouvrez `Demandes` (ou `Demandes d'achat`) dans la barre laterale.\n" +
+                   "2) Cliquez sur `Ajouter` pour creer une demande.\n" +
+                   "3) Remplissez les champs obligatoires puis enregistrez.\n" +
+                   "4) Double-cliquez une ligne pour modifier une demande existante.\n" +
+                   "5) Utilisez l'icone supprimer pour retirer une demande si besoin.";
+        }
+
+        if (lower.Contains("offer"))
+        {
+            return "Bien sur — etapes pour les offres :\n" +
+                   "1) Ouvrez `Offres` dans la barre laterale.\n" +
+                   "2) Cliquez sur `Ajouter` pour creer une offre.\n" +
+                   "3) Selectionnez la demande/le fournisseur et completez le formulaire.\n" +
+                   "4) Double-cliquez une ligne d'offre pour la modifier.\n" +
+                   "5) Utilisez l'icone supprimer pour retirer une offre.";
+        }
+
+        if (lower.Contains("assignment"))
+        {
+            return "Voici le flux des affectations pas a pas :\n" +
+                   "1) Ouvrez `Affectations des materiels`.\n" +
+                   "2) Cliquez sur `Ajouter affectation` (si disponible pour votre role).\n" +
+                   "3) Completez le formulaire puis enregistrez.\n" +
+                   "4) Ouvrez les details de ligne via l'icone info.\n" +
+                   "5) Utilisez les actions disponibles pour votre role.";
+        }
+
+        if (lower.Contains("delivery"))
+        {
+            return "Bien sur — etapes pour les bons de livraison :\n" +
+                   "1) Ouvrez `Bons de livraison` dans la barre laterale.\n" +
+                   "2) Cliquez sur `Ajouter` pour creer un nouveau bon.\n" +
+                   "3) Remplissez les details puis enregistrez.\n" +
+                   "4) Double-cliquez une ligne pour modifier le bon.\n" +
+                   "5) Utilisez l'icone supprimer si necessaire.";
+        }
+
+        return "Absolument — je peux vous guider pas a pas.\n" +
+               "1) Indiquez la tache exacte (ex: ajouter materiel, modifier demande, creer offre).\n" +
+               "2) Je vous donne des instructions claires clic par clic.\n" +
+               "3) Si besoin, j'ajoute aussi des conseils de depannage et des alternatives selon le role.";
+    }
+
+    public class ChatMessage
+    {
+        public string Text { get; set; } = "";
+        public bool IsUser { get; set; }
+        public DateTime Time { get; set; }
+    }
+}
